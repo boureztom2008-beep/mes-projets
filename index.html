@@ -94,9 +94,22 @@ dialog .more{border-top:1px solid var(--line);padding-top:14px}
 #tip{display:grid;gap:8px}
 #tip .b{border-color:var(--btnink)}#tip .b.full{background:var(--btnink);color:var(--btn)}#tip .b.quiet{border-color:transparent}
 .set p{margin:12px 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--fline);background:none;font-weight:600}
+dialog .seg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+dialog .seg button{border-color:var(--line);padding:8px 0;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.e .txt{display:flex;justify-content:space-between;gap:14px;align-items:baseline;white-space:normal}
+.e .txt:hover{text-decoration:none}
+.e .kg{flex:none;font-weight:600;font-size:18px;text-align:end}
+.e .up{display:inline-block;background:var(--field);color:var(--fink);padding:1px 7px;border-radius:3px;font-size:14px;font-weight:600}
+.e.ok .txt{color:var(--soft)}
+.ck.on::before{background:var(--btn);border-color:var(--btn)}
+.ck.on::after{content:"";position:absolute;width:7px;height:13px;border:solid var(--btnink);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 #dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-left:5px}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-#dTt{outline:0}
+#dTt,#dEt{outline:0}
 .set .bad{background:var(--field);color:var(--fink);padding:10px 12px;border-radius:4px}
 </style>
 </head>
@@ -129,12 +142,30 @@ dialog .more{border-top:1px solid var(--line);padding-top:14px}
   <section class="side" id="allIdeas"></section>
 </main>
 
+<main id="v-salle" hidden>
+  <section class="field">
+    <h1>Salle</h1>
+    <div id="gym" class="stackf"></div>
+    <form id="fNoteSalle" class="stackf" hidden>
+      <label for="gymText">Colle ta note avec tes séances<textarea id="gymText" rows="8" maxlength="8000" placeholder="DOS BICEPS (mardi, vendredi)
+Tirage vertical : 50kg
+Curl marteau : 10kg"></textarea></label>
+      <div class="row"><button class="b full">Créer mes séances</button><button class="b quiet" type="button" data-act="newS">Créer à la main</button></div>
+    </form>
+  </section>
+  <section class="side" id="gymSide" style="gap:20px" hidden>
+    <ul id="exos"></ul>
+    <form class="line" id="fExo"><input id="exo" aria-label="Nom de l'exo" placeholder="Ajouter un exo" autocomplete="off" maxlength="120"><button class="b full">Ajouter</button></form>
+    <div class="row"><button class="b" type="button" data-act="editS">Modifier la séance</button><button class="b quiet" type="button" data-act="newS">Nouvelle séance</button></div>
+  </section>
+</main>
+
 <main id="v-reglages" hidden>
   <section class="field"><h1>Réglages</h1></section>
   <section class="side">
     <section class="set" id="save">
       <h2>Copie de secours</h2>
-      <p>Tes projets sont enregistrés dans cet appareil. Une copie ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
+      <p>Tes projets, tes idées et tes séances sont enregistrés dans cet appareil. Une copie ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
       <p class="soft" id="lastCopy"></p>
       <div class="row"><button class="b full" type="button" id="copy">Garder une copie</button><button class="b" type="button" data-restore>Reprendre une copie</button></div>
       <input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de la copie">
@@ -181,6 +212,7 @@ dialog .more{border-top:1px solid var(--line);padding-top:14px}
 <nav aria-label="Menu">
   <a href="#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 3h10v10H3z"/></svg>Projets</a>
   <a href="#idees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15a6 6 0 1 1 7 0v1h-7z"/></svg>Idées</a>
+  <a href="#salle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M4 8v8M17 5v14M20 8v8M7 12h10"/></svg>Salle</a>
   <a href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M13 4.5v5h6v-5zM5 14.500v5h6v-5z"/></svg><span>Réglages<i id="dot" hidden><span class="sr"> : copie de secours à faire</span></i></span></a>
 </nav>
 
@@ -207,6 +239,30 @@ dialog .more{border-top:1px solid var(--line);padding-top:14px}
   </form>
 </dialog>
 
+<dialog id="dE" aria-labelledby="dEt">
+  <h2 id="dEt">Exo</h2>
+  <form id="fE">
+    <label for="eName">Nom<input id="eName" required maxlength="120" autocomplete="off"></label>
+    <div class="line" style="align-items:start">
+      <label for="eKg">Poids en kg<input id="eKg" inputmode="decimal" autocomplete="off" maxlength="7"></label>
+      <label for="eReps">Séries et répétitions<input id="eReps" placeholder="4 x 10" autocomplete="off" maxlength="40"></label>
+    </div>
+    <label for="ePer">Précision (facultatif)<input id="ePer" placeholder="par bras" autocomplete="off" maxlength="30"></label>
+    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button></div>
+    <div id="eHist"></div>
+    <div class="row more"><button class="b" type="button" id="eUp">Monter</button><button class="b" type="button" id="eDown">Descendre</button><button class="b quiet" type="button" id="eDel">Supprimer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dS" aria-labelledby="dSt">
+  <h2 id="dSt"></h2>
+  <form id="fS">
+    <label for="sName">Nom<input id="sName" required maxlength="80" placeholder="Dos, biceps" autocomplete="off"></label>
+    <div><p class="small" style="font-weight:600;margin-bottom:6px">Jours</p><div class="seg" id="sDays" role="group" aria-label="Jours de la séance"></div></div>
+    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button><button class="b quiet" type="button" id="sDel">Supprimer</button></div>
+  </form>
+</dialog>
+
 <div id="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
 
 <script src="donnees.js"></script>
@@ -216,8 +272,8 @@ dialog .more{border-top:1px solid var(--line);padding-top:14px}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const ONE={encours:'En cours',pause:'En pause',idee:'Idée',fini:'Terminé'};
-const DAY=864e5, STALE=21, TABS=['projets','idees','reglages'];
-const S={projects:new Map,tasks:new Map,notes:new Map,ideas:new Map}, KINDS=Object.keys(S);
+const DAY=864e5, STALE=21, TABS=['projets','idees','salle','reglages'];
+const S={projects:new Map,tasks:new Map,notes:new Map,ideas:new Map,seances:new Map,exos:new Map,jours:new Map}, KINDS=Object.keys(S);
 const got=new Set; let db=null, cur=null, part='todo', editing=null;
 const ready=()=>got.size===KINDS.length;
 
@@ -287,6 +343,53 @@ function projet(){
   put($('ideas'),d.map(x=>`<li class="t">${line('ideas',x,day(x.at))}</li>`).join('')||'<li class="empty">Pas encore d\'idée pour ce projet.</li>');
   put($('log'),l.map(x=>`<li class="t">${line(x.k,x,`<span class="day">${date(x.at)}${x.k==='tasks'?', terminé':''}</span>`)}</li>`).join('')||'<li class="empty">Écris où tu t\'es arrêté : tu le retrouveras ici la prochaine fois.</li>');
 }
+/* ---------- salle ---------- */
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const ymd=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const noon=s=>new Date(s+'T12:00').getTime();
+const byOrd=(a,b)=>(a.ord||0)-(b.ord||0)||(a.created||0)-(b.created||0);
+const seances=()=>all('seances').sort(byOrd), exosOf=s=>all('exos').filter(e=>e.seance===s).sort(byOrd);
+const daysOf=s=>String(s.days||'').split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
+const kg=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' kg';
+const first=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let pick={};
+function next(){const l=seances(),t=new Date().getDay();for(let i=0;i<7;i++){const s=l.find(s=>daysOf(s).includes((t+i)%7));if(s)return{s,i}}return{s:l[0],i:-1}}
+const chosen=()=>S.seances.get(pick.day===ymd(Date.now())?pick.id:'')||next().s;
+const jourId=s=>ymd(Date.now())+'-'+s;
+const hist=e=>all('jours').filter(j=>j.sets?.[e]).sort((a,b)=>a.day<b.day?1:-1).map(j=>({day:j.day,...j.sets[e]}));
+function salle(){
+  const l=seances(),none=!l.length;$('fNoteSalle').hidden=!none;$('gymSide').hidden=none;
+  if(none)return put($('gym'),'<p>Chaque ligne « exo : poids » devient un exo que tu pourras cocher. Tu peux mettre les jours entre parenthèses après le nom de la séance.</p>');
+  const n=next(),s=chosen(),ex=exosOf(s.id),sets=S.jours.get(jourId(s.id))?.sets||{},k=ex.filter(e=>sets[e.id]).length,today=ymd(Date.now());
+  const when=n.i<0?'Choisis les jours de tes séances avec « Modifier la séance ».':n.i===0?`Aujourd'hui, ${JOURS[new Date().getDay()]} : ${n.s.name}.`:`Repos aujourd'hui. Prochaine séance ${n.i===1?'demain':JOURS[(new Date().getDay()+n.i)%7]} : ${n.s.name}.`;
+  const before=all('jours').filter(j=>j.seance===s.id&&j.day<today&&Object.keys(j.sets||{}).length).map(j=>j.day).sort().at(-1);
+  put($('gym'),`<p>${esc(when)}</p>
+   <div class="seg" role="group" aria-label="Séance">${l.map(x=>`<button type="button" data-act="seance" data-id="${esc(x.id)}" data-k="se-${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.name)}</button>`).join('')}</div>
+   ${ex.length?`<div class="prog"><span class="bar"><i style="width:${k/ex.length*100}%"></i></span>${k===ex.length?'Séance terminée':`${count(k,'fait','faits')} sur ${ex.length}`}</div>`:''}
+   ${before?`<p class="soft small">Dernière fois : ${ago(noon(before))}</p>`:''}`);
+  put($('exos'),ex.map(e=>{const on=!!sets[e.id],p=hist(e.id).find(h=>h.day<today),up=p&&p.kg!==undefined&&e.kg>p.kg?e.kg-p.kg:0;
+    return `<li class="t e${on?' ok':''}"><button type="button" class="ck${on?' on':''}" data-act="set" data-id="${esc(e.id)}" data-k="set-${esc(e.id)}" aria-pressed="${on}" aria-label="Fait : ${esc(e.name)}"></button>
+    <button type="button" class="txt" data-act="exo" data-id="${esc(e.id)}" data-k="exo-${esc(e.id)}"><span>${esc(e.name)}${e.reps?`<span class="day">${esc(e.reps)}</span>`:''}${up?` <span class="up">+${kg(up)}</span>`:''}</span><span class="kg">${e.kg!==undefined?kg(e.kg):'<span class="soft small">Poids ?</span>'}${e.per?`<span class="day">${esc(e.per)}</span>`:''}</span></button></li>`}).join('')||'<li class="empty">Pas encore d\'exo dans cette séance.</li>');
+}
+// Lit une note : une ligne sans chiffre ouvre une séance, « exo : 30kg/bras » ajoute un exo.
+function lire(t){
+  const out=[];let s=null;
+  for(let x of t.split(/\r?\n/)){
+    x=x.replace(/^[\s\-•*]+/,'').trim();if(!x)continue;
+    if(!/\d/.test(x)){
+      const n=norm(x),days=JOURS.map((j,i)=>new RegExp('\\b'+j+'s?\\b').test(n)?i:-1).filter(i=>i>=0);
+      let name=x.replace(/\(.*?\)/g,'').replace(new RegExp('\\b('+JOURS.join('|')+')s?\\b','gi'),'').replace(/[\s:,]+$/,'').trim();
+      if(name===name.toUpperCase())name=name.toLowerCase();
+      if(name)out.push(s={name:first(name).slice(0,80),days,exos:[]});
+      continue;
+    }
+    const i=x.search(/\s*:/);if(!s||i<1||!/\d\s*kg/i.test(x))continue;
+    const name=first(x.slice(0,i).trim()),v=x.slice(i).replace(/^\s*:\s*/,''),reps=/\d+\s*[x×]\s*\d+/i.exec(v)?.[0]||'';
+    const w=[...v.replace(reps,'').matchAll(/([^\d,;]*?)(\d+(?:[.,]\d+)?)\s*kg\s*(?:\/\s*([^\s,;]+))?/gi)];
+    for(const m of w){const lab=w.length>1?m[1].trim():'';s.exos.push({name:(name+(lab?' '+lab:'')).slice(0,120),kg:+m[2].replace(',','.'),per:m[3]?'par '+m[3]:'',reps})}
+  }
+  return out.filter(s=>s.exos.length);
+}
 let shown='';
 const lastTab=()=>{let t;try{t=localStorage.getItem('mes-projets-onglet')}catch{}return TABS.includes(t)?t:'projets'};
 function render(){
@@ -295,11 +398,11 @@ function render(){
   cur=m&&S.projects.has(m[1])?m[1]:null;
   const tab=TABS.includes(t)?t:lastTab(),view=cur?'projet':tab,now=cur||tab;
   if(!cur&&tab!==lastTab())try{localStorage.setItem('mes-projets-onglet',tab)}catch{}
-  if(shown!==now){part='todo';$('task').value=$('projIdea').value=$('noteText').value=''}
+  if(shown!==now){part='todo';$('task').value=$('projIdea').value=$('noteText').value=$('exo').value=''}
   for(const v of['projet',...TABS])$('v-'+v).hidden=v!==view;
   for(const a of document.querySelectorAll('nav a'))a.hash==='#'+tab&&!cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('back').href='#'+lastTab();
-  ({projet,projets,idees,reglages(){showCopy()}})[view]();
+  ({projet,projets,idees,salle,reglages(){showCopy()}})[view]();
   if(shown&&shown!==now)scrollTo(0,0);
   shown=now;tips();
 }
@@ -333,6 +436,11 @@ async function rmP(id){const p=S.projects.get(id),kids=['tasks','notes','ideas']
 const acts={
   async done(id){if(await flip(id,{done:true,doneAt:Date.now()}))toast('Fait, bien joué.',()=>flip(id,{done:false,doneAt:0}))},
   part(id){part=id;render()},
+  seance(id){pick={id,day:ymd(Date.now())};render()},
+  set(id){const e=S.exos.get(id),j=S.jours.get(jourId(e.seance)),sets={...j?.sets};
+    if(sets[id])delete sets[id];else sets[id]={...(e.kg!==undefined&&{kg:e.kg}),...(e.reps&&{reps:e.reps})};
+    write('jours/'+jourId(e.seance),'set',{seance:e.seance,day:ymd(Date.now()),sets})},
+  exo(id){openE(id)},newS(){openS()},editS(){openS(chosen())},
   open(id,b){openT(b.dataset.kind,id)}
 };
 document.addEventListener('click',e=>{
@@ -378,6 +486,40 @@ function openT(k,id){
 async function saveT(){const v=$('tText').value.trim();if(!v)return false;
   return S[tk.k].get(tk.id)?.[tk.f]===v||write(tk.k+'/'+tk.id,'update',{[tk.f]:v})}
 sub('fT',async()=>{if(await saveT())$('dT').close()});
+/* ---------- formulaires de la salle ---------- */
+sub('fNoteSalle',async()=>{
+  const l=lire($('gymText').value),t=Date.now();if(!l.length)return toast('Aucun exo trouvé. Écris par exemple « Tirage vertical : 50kg ».');
+  let n=0;for(const[i,s]of l.entries()){const id=uid();if(!await write('seances/'+id,'set',{name:s.name,days:s.days.join(','),ord:i+1,created:t}))return;
+    for(const[j,e]of s.exos.entries()){if(!await write('exos/'+uid(),'set',{seance:id,...e,ord:j+1,created:t}))return;n++}}
+  $('gymText').value='';toast(`${count(l.length,'séance','séances')} et ${count(n,'exo','exos')} ajoutés.`)});
+sub('fExo',()=>{const x=$('exo').value.trim(),s=chosen();if(x&&s)send($('exo'),'exos/'+uid(),{seance:s.id,name:x,ord:(exosOf(s.id).at(-1)?.ord||0)+1,created:Date.now()})});
+let ex=null,se=null,sd=[];
+function openE(id){const e=S.exos.get(id),h=hist(id),l=exosOf(e.seance),i=l.findIndex(x=>x.id===id),best=Math.max(...h.map(x=>x.kg??-1));ex=id;
+  $('eName').value=e.name;$('eKg').value=e.kg===undefined?'':String(e.kg).replace('.',',');$('eReps').value=e.reps||'';$('ePer').value=e.per||'';
+  $('eUp').disabled=!i;$('eDown').disabled=i===l.length-1;
+  $('eHist').innerHTML=h.length?`<h2 style="font-size:18px">Historique</h2>${best>=0?`<p class="soft">Ton record : ${kg(best)}</p>`:''}<ul class="hist">${h.slice(0,8).map(x=>`<li><span>${date(noon(x.day))}</span><span>${[x.kg!==undefined?kg(x.kg):'',esc(x.reps||'')].filter(Boolean).join(', ')||'Fait'}</span></li>`).join('')}</ul>`:'<p class="soft small">Coche cet exo à la salle : tes poids s\'ajouteront ici, séance après séance.</p>';
+  $('dE').showModal();$('dE').scrollTop=0;$('dEt').tabIndex=-1;$('dEt').focus()}
+sub('fE',async()=>{
+  const v=$('eKg').value.trim().replace(',','.'),n=v===''?undefined:+v,e=S.exos.get(ex),name=$('eName').value.trim();
+  if(!name||!e)return;if(n!==undefined&&!(n>=0&&n<2000))return toast('Le poids doit être un nombre, par exemple 22,5.');
+  const d={...body(e),name,reps:$('eReps').value.trim(),per:$('ePer').value.trim()};if(n===undefined)delete d.kg;else d.kg=n;
+  if(!await write('exos/'+ex,'set',d))return;
+  const j=S.jours.get(jourId(e.seance));
+  if(j?.sets?.[ex])await write('jours/'+jourId(e.seance),'set',{...body(j),sets:{...j.sets,[ex]:{...(d.kg!==undefined&&{kg:d.kg}),...(d.reps&&{reps:d.reps})}}});
+  $('dE').close()});
+const shift=async k=>{const e=S.exos.get(ex),l=exosOf(e.seance),i=l.findIndex(x=>x.id===ex);if(!l[i+k])return;
+  [l[i],l[i+k]]=[l[i+k],l[i]];for(const[n,x]of l.entries())if(x.ord!==n+1)await write('exos/'+x.id,'update',{ord:n+1});
+  $('eUp').disabled=i+k===0;$('eDown').disabled=i+k===l.length-1};
+$('eUp').onclick=()=>shift(-1);$('eDown').onclick=()=>shift(1);
+$('eDel').onclick=()=>{$('dE').close();rm('exos',ex)};
+function drawDays(){put($('sDays'),[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" data-k="d${d}" aria-pressed="${sd.includes(d)}" aria-label="${JOURS[d]}">${first(JOURS[d].slice(0,3))}</button>`).join(''))}
+$('sDays').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;sd=sd.includes(d)?sd.filter(x=>x!==d):[...sd,d];drawDays()};
+function openS(s){se=s?.id||null;sd=s?daysOf(s):[];$('dSt').textContent=s?'Modifier la séance':'Nouvelle séance';$('sName').value=s?.name||'';$('sDel').hidden=!s;drawDays();$('dS').showModal();if(!s)$('sName').focus()}
+sub('fS',async()=>{const name=$('sName').value.trim(),id=se||uid(),days=[...sd].sort().join(',');if(!name)return;
+  if(await write('seances/'+id,se?'update':'set',se?{name,days}:{name,days,ord:(seances().at(-1)?.ord||0)+1,created:Date.now()})){$('dS').close();if(!se){pick={id,day:ymd(Date.now())};render()}}});
+$('sDel').onclick=async()=>{const s=S.seances.get(se),kids=['exos','jours'].flatMap(k=>all(k).filter(x=>x.seance===se).map(x=>[k+'/'+x.id,body(x)]));$('dS').close();
+  if(!s||!await write('seances/'+s.id,'delete'))return;for(const[p]of kids)await write(p,'delete');
+  toast('Séance supprimée.',async()=>{await write('seances/'+s.id,'set',body(s));for(const[p,d]of kids)await write(p,'set',d)})};
 $('q').addEventListener('input',render);
 addEventListener('hashchange',render);
 document.addEventListener('visibilitychange',()=>document.hidden||render());
@@ -432,13 +574,13 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 let ask=null,waiting=null,tip=null,maj=false;
 function tips(){
   const home=!$('v-projets').hidden;
-  const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...all('projects').map(p=>p.created||Date.now()),Date.now());
+  const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...[...all('projects'),...all('seances')].map(p=>p.created||Date.now()),Date.now());
   tip=waiting?{t:'Une nouvelle version est prête. Tes projets sont conservés.',b:'Mettre à jour',go(){maj=true;waiting.postMessage('maj')}}
    :home&&!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
    :home&&!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
    :sy.on&&['cle','droits','fichier'].includes(sy.error)?{t:'La synchronisation est arrêtée. Tes projets restent dans cet appareil.',b:'Voir',go(){$('syncBox').open=true;location.hash='reglages'}}
    :null;
-  const late=!(sy.on&&Date.now()-sy.last<7*DAY)&&S.projects.size>0&&old('copie',14)&&Date.now()-first>DAY;
+  const late=!(sy.on&&Date.now()-sy.last<7*DAY)&&S.projects.size+S.seances.size>0&&old('copie',14)&&Date.now()-first>DAY;
   $('dot').hidden=!late;$('lastCopy').className=late?'bad':'soft';
   $('tip').hidden=!tip;if(!tip)return;
   $('tip').firstElementChild.textContent=tip.t;$('tipGo').hidden=!tip.b;$('tipGo').textContent=tip.b||'';$('tipNo').hidden=!tip.k;

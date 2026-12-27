@@ -2,12 +2,16 @@
 // Chaque élément porte `mod`, la date de son dernier changement ; `gone` retient la date des suppressions.
 // KEY est la version actuelle, KEY-secours la précédente, KEY-abime une version illisible mise de côté.
 window.Donnees = (() => {
-  const KEY = 'mes-projets', KINDS = ['projects', 'tasks', 'notes', 'ideas'];
+  const KEY = 'mes-projets', KINDS = ['projects', 'tasks', 'notes', 'ideas', 'seances', 'exos', 'jours'];
   const FIELDS = {
     projects: { name: 's', desc: 's', status: 's', link: 's', where: 's', created: 'n', touched: 'n', mod: 'n' },
     tasks: { project: 's', text: 's', done: 'b', doneAt: 'n', ord: 'n', created: 'n', mod: 'n' },
     notes: { project: 's', text: 's', at: 'n', mod: 'n' },
-    ideas: { project: 's', text: 's', at: 'n', mod: 'n' }
+    ideas: { project: 's', text: 's', at: 'n', mod: 'n' },
+    // La salle : une séance a ses jours ("1,4" = lundi et jeudi), ses exos, et un « jour » par séance faite.
+    seances: { name: 's', days: 's', ord: 'n', created: 'n', mod: 'n' },
+    exos: { seance: 's', name: 's', kg: 'n', per: 's', reps: 's', ord: 'n', created: 'n', mod: 'n' },
+    jours: { seance: 's', day: 's', sets: 'm', mod: 'n' }
   };
   const TYPES = { s: 'string', n: 'number', b: 'boolean' };
   const listeners = {};
@@ -42,12 +46,16 @@ window.Donnees = (() => {
     return d;
   }
   const edit = fn => change(fn).then(() => { api.onEdit?.() });
+  const sets = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([id, v]) => /^[\w-]{1,64}$/.test(id) && id !== '__proto__' && v && typeof v === 'object')
+    .map(([id, v]) => [id, { ...(typeof v.kg === 'number' && { kg: v.kg }), ...(typeof v.reps === 'string' && { reps: v.reps }) }]));
   // Ne garde que les champs connus d'un élément venu d'ailleurs, ou null s'il est inutilisable.
   function clean(k, id, x) {
     if (!/^[\w-]{1,64}$/.test(id) || id === '__proto__' || !x || typeof x !== 'object') return null;
     const y = {};
     for (const [f, t] of Object.entries(FIELDS[k])) if (typeof x[f] === TYPES[t]) y[f] = x[f];
-    return (k === 'projects' ? y.name : y.text && y.project) ? y : null;
+    if (k === 'jours') y.sets = sets(x.sets);
+    const need = { projects: ['name'], seances: ['name'], exos: ['name', 'seance'], jours: ['seance', 'day'] }[k] || ['text', 'project'];
+    return need.every(f => y[f]) ? y : null;
   }
   addEventListener('storage', e => { if (e.key === KEY) tell(load()) });
 
@@ -67,7 +75,7 @@ window.Donnees = (() => {
     // Réunit cet appareil et la version en ligne : pour chaque élément, le changement le plus récent gagne.
     merge: far => change(d => {
       if (!far) return;
-      for (const [p, t] of Object.entries(far.gone || {})) if (/^(projects|tasks|notes|ideas)\/[\w-]{1,64}$/.test(p) && typeof t === 'number') d.gone[p] = Math.max(t, d.gone[p] || 0);
+      for (const [p, t] of Object.entries(far.gone || {})) if (/^[a-z]+\/[\w-]{1,64}$/.test(p) && KINDS.includes(p.split('/')[0]) && typeof t === 'number') d.gone[p] = Math.max(t, d.gone[p] || 0);
       for (const k of KINDS) {
         for (const [id, x] of Object.entries(far[k] || {})) {
           const y = clean(k, id, x), mine = Object.hasOwn(d[k], id) ? d[k][id] : null;
