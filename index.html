@@ -22,122 +22,125 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
 h1,h2,h3,p,ul{margin:0;padding:0}
 ul{list-style:none}
-h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+h1,h2,summary{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+h1{font-size:36px;font-weight:700}
+h2,summary{font-size:20px;font-weight:700;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--btn);outline-offset:2px}
-
-.view{display:grid;min-height:100vh}
-.field{background:var(--field);color:var(--fink);padding:calc(24px + env(safe-area-inset-top)) max(5vw,18px) 32px;display:flex;flex-direction:column;gap:24px}
-.side{padding:28px max(5vw,18px) calc(96px + env(safe-area-inset-bottom))}
-@media(min-width:820px){
- .view{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
- .field{position:sticky;top:0;height:100vh;overflow-y:auto;padding:40px clamp(28px,4vw,64px)}
- .side{padding:40px clamp(28px,4vw,64px) 96px}
-}
-.field .soft{color:var(--fsoft)}
-.soft{color:var(--soft)}
+.field,.side,#tip,#note{padding-inline:max(18px,calc(50vw - 340px))}
+.field{background:var(--field);color:var(--fink);padding-block:24px 28px;display:grid;gap:18px}
+.side{padding-block:26px 40px;display:grid;gap:34px;align-content:start}
+.soft{color:var(--soft)}.field .soft{color:var(--fsoft)}
 .small{font-size:14px}
-.top{font-size:18px;font-weight:700}
-.now{margin-block:auto;display:grid;gap:20px;justify-items:start}
-.now h2,.big{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700}
-.next{border-top:2px solid var(--fink);padding-top:14px;width:100%;display:grid;gap:4px}
-.next b{font-size:20px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 
-.b{min-height:44px;padding:9px 18px;border-radius:4px;border:1.5px solid var(--btn);background:none;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b{min-height:44px;padding:9px 18px;border-radius:4px;border:1.5px solid var(--btn);background:none;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .b.full{background:var(--btn);color:var(--btnink)}
 .b:hover{opacity:.8}
 .b.quiet{border-color:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
-input,textarea,select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+input,textarea,select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:16px}
 textarea{display:block;resize:vertical;min-height:84px}
-.field input{border-color:var(--fline)}
+.field input,.field textarea,.field select{border-color:var(--fline)}
 label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .line{display:flex;gap:8px;align-items:end}
-.line>label,.line>input{flex:1}
-.stackf{display:grid;gap:8px}
+.line>label,.line>input,.line>select{flex:1}
+.stackf{display:grid;gap:10px}
 
-.group{margin-top:34px}
-.group>h3,.sec>h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px}
-.group>h3 span,.sec>h2 span{font-weight:500;color:var(--soft)}
-.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.p{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.p strong{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}
 .p:hover strong{text-decoration:underline;text-underline-offset:3px}
-.p strong{font-size:18px;font-weight:600;overflow-wrap:anywhere}
-.p .n{grid-column:1/-1;overflow-wrap:anywhere}
-.p .when{font-size:14px;color:var(--soft);padding-top:3px;white-space:nowrap}
-.p .stale{color:var(--ink);background:var(--field);padding:2px 8px;border-radius:3px;font-weight:600}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1}
+.p span{display:block;overflow-wrap:anywhere}
+.field .p{border-top:1.5px solid var(--fline);border-bottom:0;padding:16px 0}
+.field .p strong{font:700 26px/1.15 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:4px}
+.field li:last-child .p{padding-bottom:0}
+.prog{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--fsoft)}
+.bar{height:6px;background:var(--fline);border-radius:3px;overflow:hidden;flex:1}
 .bar i{display:block;height:100%;background:var(--bar)}
-.prog{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:14px;color:var(--soft);margin-top:6px}
-.field .prog{color:var(--fsoft);width:100%}.field .bar{background:var(--fline)}
-.empty{padding:18px 0;color:var(--soft)}
+.empty{padding:16px 0;color:var(--soft)}
+summary{cursor:pointer}
 
-.sec+.sec{margin-top:44px}
-.sec form{margin-block:16px 6px}
-.t{display:flex;gap:4px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
-.t .txt{flex:1;padding:10px 6px;overflow-wrap:anywhere;white-space:pre-line}
-.t:first-child .txt.first{font-weight:600}
-.ic{width:44px;height:44px;flex:none;border:0;background:none;border-radius:4px;display:grid;place-items:center;color:var(--soft)}
-.ic:hover{background:var(--field);color:var(--ink)}
-.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ck::before{content:"";width:22px;height:22px;border:2px solid var(--ink);border-radius:4px}
-.ck:hover::before{background:var(--btn)}
-.ck.on::before{background:var(--btn)}
-.ck.on{position:relative}
-.ck.on::after{content:"";position:absolute;width:6px;height:11px;border:solid var(--btnink);border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.t{display:flex;align-items:flex-start;border-bottom:1px solid var(--line)}
+.t .txt{flex:1;border:0;background:none;text-align:start;padding:13px 4px;min-height:48px;overflow-wrap:anywhere;white-space:pre-line}
+.t .txt:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .day{font-size:14px;color:var(--soft);display:block}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:44px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--fline);background:none;font-weight:500}
-.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
-.where{overflow-wrap:anywhere}
+.ck{width:44px;height:48px;flex:none;border:0;background:none;display:grid;place-items:center;margin-left:-10px;position:relative}
+.ck::before{content:"";width:24px;height:24px;border:2px solid var(--ink);border-radius:5px}
+.ck:hover::before{background:var(--btn)}
 
-dialog{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink)}
+.tabs button{flex:1;min-height:46px;border:0;background:none;border-radius:4px 4px 0 0;font-weight:600;padding:8px 4px}
+.tabs button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:220px;min-height:62px;display:grid;place-content:center;justify-items:center;gap:3px;text-decoration:none;font-size:14px;font-weight:600;color:var(--soft)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 3px var(--ink)}
+
+dialog{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
 dialog::backdrop{background:#000a}
-dialog h2{font-size:24px;margin-bottom:18px}
+dialog h2{font-size:24px;border:0;margin-bottom:10px}
 dialog form{display:grid;gap:14px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:4px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:48px;z-index:9}
+dialog .more{border-top:1px solid var(--line);padding-top:14px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:4px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:48px;z-index:9}
 #toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;min-height:40px;padding:0 10px}
-#note{padding:calc(12px + env(safe-area-inset-top)) max(5vw,18px) 12px;background:var(--btn);color:var(--btnink)}
-#tip{border:1.5px solid var(--fline);border-radius:4px;padding:14px 16px;display:grid;gap:10px;justify-items:start}
-#save p,#sync p{margin:14px 0}
-#fKey{margin:14px 0}
-#syncState.bad{background:var(--field);color:var(--fink);padding:10px 12px;border-radius:4px}
+#tip,#note{background:var(--btn);color:var(--btnink);padding-block:12px}
+#tip{display:grid;gap:8px}
+#tip .b{border-color:var(--btnink)}#tip .b.full{background:var(--btnink);color:var(--btn)}#tip .b.quiet{border-color:transparent}
+.set p{margin:12px 0}
+#dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-left:5px}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#dTt{outline:0}
+.set .bad{background:var(--field);color:var(--fink);padding:10px 12px;border-radius:4px}
 </style>
 </head>
 <body>
 <p id="note" role="status" hidden></p>
+<div id="tip" role="status" hidden><p></p><div class="row"><button class="b full" type="button" id="tipGo"></button><button class="b quiet" type="button" id="tipNo">Plus tard</button></div></div>
 
-<main class="view" id="home">
+<main id="v-projets" hidden>
   <section class="field">
-    <h1 class="top">Mes projets</h1>
-    <div id="tip" role="status" hidden><p></p><div class="row"><button class="b full" type="button" id="tipGo"></button><button class="b quiet" type="button" id="tipNo">Plus tard</button></div></div>
-    <div class="now" id="now"><p>Chargement de tes projets…</p></div>
-    <form class="line" id="fIdea">
-      <label for="idea">Une idée ? Note-la avant de l'oublier
-        <input id="idea" autocomplete="off" maxlength="120" placeholder="Une appli pour…"></label>
-      <button class="b full">Noter</button>
-    </form>
+    <div class="head"><h1>Projets</h1><button class="b full" type="button" id="newP">Nouveau</button></div>
+    <div id="active"></div>
   </section>
   <section class="side">
-    <div class="sec">
-      <h2>Ajouter un projet</h2>
-      <form id="fNew" class="stackf">
-        <input id="newName" aria-label="Nom du projet" placeholder="Nom du projet" required maxlength="120" autocomplete="off">
-        <div class="line">
-          <input id="newDesc" aria-label="C'est quoi, en une phrase" placeholder="C'est quoi ? (facultatif)" maxlength="500" autocomplete="off">
-          <button class="b full">Ajouter</button>
-        </div>
-      </form>
-    </div>
-    <input id="q" type="search" placeholder="Chercher dans mes projets" aria-label="Chercher dans mes projets" autocomplete="off" style="margin-top:28px">
-    <div id="groups"></div>
-    <div id="recent"></div>
-    <section class="group" id="sync">
-      <h3>Synchronisation</h3>
+    <input id="q" type="search" placeholder="Chercher un projet" aria-label="Chercher un projet" autocomplete="off" hidden>
+    <div id="others" class="side" style="padding:0"></div>
+  </section>
+</main>
+
+<main id="v-idees" hidden>
+  <section class="field">
+    <h1>Idées</h1>
+    <form id="fIdea" class="stackf">
+      <textarea id="idea" aria-label="Ton idée" placeholder="Écris ton idée ici" maxlength="1000"></textarea>
+      <div class="line">
+        <label for="ideaFor">Pour<select id="ideaFor"></select></label>
+        <button class="b full">Noter</button>
+      </div>
+    </form>
+  </section>
+  <section class="side" id="allIdeas"></section>
+</main>
+
+<main id="v-reglages" hidden>
+  <section class="field"><h1>Réglages</h1></section>
+  <section class="side">
+    <section class="set" id="save">
+      <h2>Copie de secours</h2>
+      <p>Tes projets sont enregistrés dans cet appareil. Une copie ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
+      <p class="soft" id="lastCopy"></p>
+      <div class="row"><button class="b full" type="button" id="copy">Garder une copie</button><button class="b" type="button" data-restore>Reprendre une copie</button></div>
+      <input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de la copie">
+    </section>
+    <details class="set" id="syncBox">
+      <summary>Synchronisation (facultatif)</summary>
       <div id="syncOff">
         <p>Retrouve les mêmes projets sur ton téléphone et ton Mac. Il faut une clé GitHub, à créer une seule fois puis à coller ici.</p>
         <p><a href="https://github.com/settings/personal-access-tokens/new?name=Mes%20projets&amp;description=Synchro%20de%20Mes%20projets&amp;target_name=boureztom2008-beep&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">Créer ma clé sur GitHub</a></p>
@@ -149,71 +152,58 @@ dialog form{display:grid;gap:14px}
       </div>
       <p id="syncState" role="status" hidden></p>
       <div class="row" id="syncOn" hidden><button class="b full" type="button" id="syncNow">Synchroniser</button><button class="b quiet" type="button" id="syncStop">Déconnecter</button></div>
-    </section>
-    <section class="group" id="save">
-      <h3>Copie de secours</h3>
-      <p>Tes projets sont enregistrés dans cet appareil, même sans internet. Une copie ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
-      <p class="soft" id="lastCopy"></p>
-      <div class="row"><button class="b full" type="button" id="copy">Garder une copie</button><button class="b" type="button" data-restore>Reprendre une copie</button></div>
-      <input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de la copie">
-    </section>
+    </details>
   </section>
 </main>
 
-<main class="view" id="detail" hidden>
+<main id="v-projet" hidden>
   <section class="field">
-    <a class="top" href="#home">← Mes projets</a>
-    <div class="now" id="head"></div>
-    <div class="row">
-      <button class="b" id="editP" type="button">Modifier</button>
-      <button class="b quiet" id="delP" type="button">Supprimer</button>
-    </div>
+    <div class="head"><a class="b quiet" id="back" href="#projets" style="padding-left:0">← Retour</a><button class="b" id="editP" type="button">Modifier</button></div>
+    <div id="head" class="stackf"></div>
   </section>
-  <section class="side">
-    <div class="sec">
-      <h2>À finir <span id="nTodo"></span></h2>
-      <form class="line" id="fTask">
-        <input id="task" aria-label="Chose à finir" placeholder="Ajouter une chose à finir" autocomplete="off" maxlength="300">
-        <button class="b full">Ajouter</button>
-      </form>
+  <section class="side" style="gap:16px;padding-top:18px">
+    <div class="tabs" id="tabs" role="group" aria-label="Parties du projet"></div>
+    <div id="s-todo">
+      <form class="line" id="fTask"><input id="task" aria-label="Chose à finir" placeholder="Ajouter une chose à finir" autocomplete="off" maxlength="300"><button class="b full">Ajouter</button></form>
       <ul id="todo"></ul>
     </div>
-    <div class="sec">
-      <h2>Idées <span id="nIdeas"></span></h2>
-      <form class="line" id="fPi">
-        <input id="projIdea" aria-label="Idée pour ce projet" placeholder="Noter une idée pour ce projet" autocomplete="off" maxlength="1000">
-        <button class="b full">Noter</button>
-      </form>
+    <div id="s-ideas" hidden>
+      <form class="line" id="fPi"><input id="projIdea" aria-label="Idée pour ce projet" placeholder="Noter une idée" autocomplete="off" maxlength="1000"><button class="b full">Noter</button></form>
       <ul id="ideas"></ul>
     </div>
-    <div class="sec">
-      <h2>Avancées <span id="nLog"></span></h2>
-      <form id="fNote" style="display:grid;gap:8px;justify-items:start">
-        <textarea id="noteText" aria-label="Où tu t'es arrêté" placeholder="Où tu t'es arrêté, ce que tu as fait aujourd'hui…" maxlength="2000"></textarea>
-        <button class="b full">Ajouter au journal</button>
-      </form>
+    <div id="s-log" hidden>
+      <form class="stackf" id="fNote" style="justify-items:start"><textarea id="noteText" aria-label="Où tu t'es arrêté" placeholder="Où tu t'es arrêté, ce que tu as fait…" maxlength="2000"></textarea><button class="b full">Ajouter</button></form>
       <ul id="log"></ul>
     </div>
   </section>
 </main>
 
+<nav aria-label="Menu">
+  <a href="#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 3h10v10H3z"/></svg>Projets</a>
+  <a href="#idees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15a6 6 0 1 1 7 0v1h-7z"/></svg>Idées</a>
+  <a href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M13 4.5v5h6v-5zM5 14.500v5h6v-5z"/></svg><span>Réglages<i id="dot" hidden><span class="sr"> : copie de secours à faire</span></i></span></a>
+</nav>
+
 <dialog id="dP" aria-labelledby="dPt">
-  <h2 id="dPt">Modifier le projet</h2>
+  <h2 id="dPt"></h2>
   <form id="fP">
     <label for="pName">Nom<input id="pName" required maxlength="120" autocomplete="off"></label>
-    <label for="pDesc">C'est quoi, en une phrase<textarea id="pDesc" maxlength="500"></textarea></label>
-    <label for="pStatus">Où il en est<select id="pStatus"></select></label>
-    <label for="pLink">Lien (facultatif)<input id="pLink" type="url" placeholder="https://" autocomplete="off"></label>
-    <label for="pWhere">Dossier ou endroit (facultatif)<input id="pWhere" maxlength="300" autocomplete="off"></label>
-    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button></div>
+    <label for="pDesc">C'est quoi ? (facultatif)<textarea id="pDesc" maxlength="1000"></textarea></label>
+    <div class="stackf" id="pMore">
+      <label for="pStatus">Où il en est<select id="pStatus"></select></label>
+      <label for="pLink">Lien (facultatif)<input id="pLink" type="url" placeholder="https://" autocomplete="off"></label>
+      <label for="pWhere">Dossier ou endroit (facultatif)<input id="pWhere" maxlength="300" autocomplete="off"></label>
+    </div>
+    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button><button class="b quiet" id="delP" type="button">Supprimer</button></div>
   </form>
 </dialog>
 
 <dialog id="dT" aria-labelledby="dTt">
-  <h2 id="dTt">Modifier</h2>
+  <h2 id="dTt"></h2>
   <form id="fT">
     <textarea id="tText" aria-label="Texte" required maxlength="2000"></textarea>
     <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button></div>
+    <div class="row more" id="tMore"></div>
   </form>
 </dialog>
 
@@ -225,18 +215,17 @@ dialog form{display:grid;gap:14px}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const STATUS=[['encours','En cours'],['pause','En pause'],['idee','Idées'],['fini','Terminés']];
 const ONE={encours:'En cours',pause:'En pause',idee:'Idée',fini:'Terminé'};
-const DAY=864e5, STALE=21;
+const DAY=864e5, STALE=21, TABS=['projets','idees','reglages'];
 const S={projects:new Map,tasks:new Map,notes:new Map,ideas:new Map}, KINDS=Object.keys(S);
-const got=new Set; let db=null, cur=null, editing=null;
+const got=new Set; let db=null, cur=null, part='todo', editing=null;
 const ready=()=>got.size===KINDS.length;
 
 /* ---------- lecture des données ---------- */
 const all=k=>[...S[k].values()];
 const todo=p=>all('tasks').filter(t=>t.project===p&&!t.done).sort((a,b)=>(a.ord||0)-(b.ord||0)||(a.created||0)-(b.created||0));
 const log=p=>[...all('notes').map(n=>({...n,k:'notes',at:n.at||0})),...all('tasks').filter(t=>t.done).map(t=>({...t,k:'tasks',at:t.doneAt||0}))]
-  .filter(x=>p?x.project===p:S.projects.has(x.project)).sort((a,b)=>b.at-a.at);
+  .filter(x=>x.project===p).sort((a,b)=>b.at-a.at);
 const ideas=p=>all('ideas').filter(x=>x.project===p).sort((a,b)=>(b.at||0)-(a.at||0));
 const last=p=>Math.max(p.touched||p.created||0,...ideas(p.id).map(x=>x.at||0),...all('notes').filter(n=>n.project===p.id).map(n=>n.at||0),
   ...all('tasks').filter(t=>t.project===p.id).map(t=>Math.max(t.created||0,t.doneAt||0)));
@@ -251,61 +240,68 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 /* ---------- affichage ---------- */
 const put=(el,html)=>{if(el._h===html)return;const a=document.activeElement,k=el.contains(a)&&a.dataset.k;
   el.innerHTML=el._h=html;if(k)[...el.querySelectorAll('[data-k]')].find(e=>e.dataset.k===k)?.focus({preventScroll:true})};
-const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={up:svg('M12 19V5M5 12l7-7 7 7'),pen:svg('M4 20h4L19 9l-4-4L4 16z'),x:svg('M6 6l12 12M18 6L6 18')};
-const ic=(act,x,label,icon,cls='')=>`<button type="button" class="ic ${cls}" data-act="${act}" data-id="${esc(x.id)}" data-k="${act}-${esc(x.id)}" aria-label="${label} : ${esc(x.text)}" title="${label}">${icon}</button>`;
-const prog=p=>{const ts=all('tasks').filter(t=>t.project===p.id),d=ts.filter(t=>t.done).length;
-  return ts.length?`<span class="prog"><span class="bar"><i style="width:${d/ts.length*100}%"></i></span>${d} ${d>1?'faites':'faite'} sur ${ts.length}</span>`:''};
+const count=(n,un,des)=>`${n} ${n>1?des:un}`;
+const line=(k,x,extra='')=>`<button type="button" class="txt" data-act="open" data-kind="${k}" data-id="${esc(x.id)}" data-k="${k}-${esc(x.id)}">${extra}${esc(x.text??x.name)}</button>`;
+const day=t=>`<span class="day">${date(t)}</span>`;
 
 function rowP(p){
   const s=statusOf(p),n=todo(p.id)[0],l=last(p),old=s==='encours'&&days(l)>=STALE;
-  return `<li><a class="p" href="#p-${esc(p.id)}" data-k="p-${esc(p.id)}"><strong>${esc(p.name)}</strong>
-  <span class="when${old?' stale':''}">${old?'Rien depuis '+ago(l).replace('il y a ',''):ago(l)}</span>
-  <span class="n soft">${n&&s!=='fini'?'Ensuite : '+esc(n.text):esc(p.desc)}</span>${s==='encours'||s==='pause'?prog(p):''}</a></li>`;
+  return `<li><a class="p" href="#p-${esc(p.id)}" data-k="p-${esc(p.id)}"><strong>${esc(p.name)}</strong>${s==='fini'?'':`<span>${n?'Ensuite : '+esc(n.text):s==='encours'?'Rien à finir pour le moment':esc(p.desc)}</span>`}${old?`<span class="soft">Pas touché depuis ${ago(l).replace('il y a ','')}</span>`:''}</a></li>`;
 }
-function home(){
-  const ps=all('projects').sort((a,b)=>last(b)-last(a)), on=ps.filter(p=>statusOf(p)==='encours');
-  const p=on.find(p=>todo(p.id).length)||on[0], n=p&&todo(p.id)[0];
-  put($('now'),!ps.length?`<h2>Rien pour l'instant</h2><p>Note une idée ou crée ton premier projet : il restera ici, avec ce qu'il te reste à finir.</p><button class="b" type="button" data-restore data-k="restore">J'ai déjà une copie</button>`
-   :!p?`<h2>Aucun projet en cours</h2><p>Ouvre un projet en pause ou une idée, puis passe-le « En cours » pour le reprendre.</p>`
-   :`<div><p class="soft">Ton dernier projet, ${ago(last(p))}</p><h2>${esc(p.name)}</h2></div>
-    <div class="next"><span class="soft">${n?'La prochaine chose à faire':'Plus rien à finir sur ce projet'}</span>${n?`<b>${esc(n.text)}</b>`:'<b>Ajoute la suite, ou passe-le en terminé.</b>'}</div>
-    <div class="row">${n?`<button class="b full" type="button" data-act="done" data-id="${esc(n.id)}" data-k="nowdone">C'est fait</button>`:''}<a class="b" href="#p-${esc(p.id)}" data-k="nowopen">Ouvrir le projet</a></div>`);
-  const q=norm($('q').value.trim());
-  const hit=p=>!q||norm([p.name,p.desc,...all('tasks').filter(t=>t.project===p.id).map(t=>t.text),...all('notes').filter(t=>t.project===p.id).map(t=>t.text),...ideas(p.id).map(t=>t.text)].join(' ')).includes(q);
-  const f=ps.filter(hit);
-  put($('groups'),STATUS.map(([s,t])=>{const g=f.filter(p=>statusOf(p)===s);
-    return g.length?`<section class="group"><h3>${t} <span>${g.length}</span></h3><ul>${g.map(rowP).join('')}</ul></section>`:''}).join('')
-    ||(q?`<p class="empty">Aucun projet ne contient « ${esc($('q').value.trim())} ».</p>`:''));
-  const r=q?[]:log().slice(0,6);
-  put($('recent'),r.length?`<section class="group"><h3>Dernières avancées</h3><ul>${r.map(x=>`<li><a class="p" href="#p-${esc(x.project)}"><span class="n">${esc(x.text)}</span><span class="small soft">${esc(S.projects.get(x.project).name)}, ${ago(x.at)}</span></a></li>`).join('')}</ul></section>`:'');
+function projets(){
+  const ps=all('projects').sort((a,b)=>last(b)-last(a)),real=ps.filter(p=>statusOf(p)!=='idee');
+  $('q').hidden=ps.length<6;
+  const q=$('q').hidden?'':norm($('q').value.trim());
+  const f=q?ps.filter(p=>norm([p.name,p.desc,...['tasks','notes','ideas'].flatMap(k=>all(k).filter(t=>t.project===p.id).map(t=>t.text))].join(' ')).includes(q)):real;
+  const by=s=>f.filter(p=>statusOf(p)===s),on=by('encours');
+  put($('active'),on.length?`<ul>${on.map(rowP).join('')}</ul>`
+   :q?'<p>Aucun projet en cours ne correspond.</p>'
+   :!real.length?`<p>Aucun projet pour l'instant. Touche « Nouveau » pour créer le premier.</p>${ps.length?'':'<p style="margin-top:14px"><button class="b" type="button" data-restore data-k="restore">J\'ai déjà une copie</button></p>'}`
+   :'<p>Aucun projet en cours. Ouvre-en un, puis touche « Modifier » pour le reprendre.</p>');
+  const g=(t,l)=>l.length?`<section><h2>${t}</h2><ul>${l.map(rowP).join('')}</ul></section>`:'',done=by('fini');
+  const wasOpen=$('others').querySelector('details')?.open;
+  put($('others'),g('En pause',by('pause'))+(q?g('Idées',by('idee')):'')+(done.length?`<details${q||wasOpen?' open':''}><summary>${count(done.length,'projet terminé','projets terminés')}</summary><ul>${done.map(rowP).join('')}</ul></details>`:''));
 }
-function detail(){
-  const p=S.projects.get(cur), t=todo(cur), l=log(cur), s=statusOf(p), n=t[0];
-  put($('head'),`<div><p class="soft">Dernière avancée ${ago(last(p))}</p><h1 class="big">${esc(p.name)}</h1></div>
-   ${p.desc?`<p>${esc(p.desc)}</p>`:''}
-   <div class="seg" role="group" aria-label="Où il en est">${Object.entries(ONE).map(([k,v])=>`<button type="button" data-act="status" data-id="${k}" data-k="s-${k}" aria-pressed="${k===s}">${v}</button>`).join('')}</div>
-   ${prog(p)}
-   ${n&&s!=='fini'?`<div class="next"><span class="soft">La prochaine chose à faire</span><b>${esc(n.text)}</b></div>`:''}
-   ${/^https:\/\//.test(p.link||'')?`<p class="where"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https:\/\//,''))}</a></p>`:''}
-   ${p.where?`<p class="where small soft">Rangé dans : ${esc(p.where)}</p>`:''}`);
-  $('nTodo').textContent=t.length||'';$('nLog').textContent=l.length||'';
-  put($('todo'),t.map((x,i)=>`<li class="t">${ic('done',x,'Marquer comme fait','','ck')}<span class="txt${i?'':' first'}">${esc(x.text)}</span>${i?ic('first',x,'Passer en premier',I.up):''}${ic('edit',x,'Modifier',I.pen)}${ic('del',x,'Supprimer',I.x)}</li>`).join('')
-   ||'<li class="empty">Rien à finir pour le moment.</li>');
-  const d=ideas(cur);$('nIdeas').textContent=d.length||'';
-  put($('ideas'),d.map(x=>`<li class="t"><span class="txt"><span class="day">${date(x.at)}</span>${esc(x.text)}</span>${ic('plan',x,'Mettre dans À finir',I.up)}${ic('editi',x,'Modifier',I.pen)}${ic('deli',x,'Supprimer',I.x)}</li>`).join('')
-   ||'<li class="empty">Pas encore d\'idée. La flèche d\'une idée la passe dans « À finir ».</li>');
-  put($('log'),l.map(x=>`<li class="t">${x.k==='tasks'?ic('undone',x,'Remettre à finir','','ck on'):''}<span class="txt"><span class="day">${date(x.at)}${x.k==='tasks'?', terminé':''}</span>${esc(x.text)}</span>${ic(x.k==='tasks'?'edit':'editn',x,'Modifier',I.pen)}${ic(x.k==='tasks'?'del':'deln',x,'Supprimer',I.x)}</li>`).join('')
-   ||'<li class="empty">Écris où tu t\'es arrêté : tu le retrouveras ici la prochaine fois.</li>');
+function idees(){
+  const ps=all('projects').sort((a,b)=>last(b)-last(a)),real=ps.filter(p=>!['idee','fini'].includes(statusOf(p)));
+  const sel=$('ideaFor').value;
+  put($('ideaFor'),`<option value="">Un nouveau projet</option>`+real.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''));
+  $('ideaFor').value=real.some(p=>p.id===sel)?sel:'';
+  const fresh=ps.filter(p=>statusOf(p)==='idee').sort((a,b)=>(b.created||0)-(a.created||0));
+  const g=(t,l)=>l.length?`<section><h2>${esc(t)}</h2><ul>${l.join('')}</ul></section>`:'';
+  put($('allIdeas'),g('Nouveaux projets',fresh.map(p=>`<li class="t">${line('projects',p,day(p.created||0))}</li>`))
+   +ps.filter(p=>statusOf(p)!=='idee').map(p=>g(p.name,ideas(p.id).map(x=>`<li class="t">${line('ideas',x,day(x.at))}</li>`))).join('')
+   ||'<p class="soft">Tes idées apparaîtront ici, rangées par projet.</p>');
 }
-let shown=null;
+function projet(){
+  const p=S.projects.get(cur),t=todo(cur),d=ideas(cur),l=log(cur),n=all('tasks').filter(x=>x.project===cur),k=n.length-t.length;
+  put($('head'),`<h1>${esc(p.name)}</h1>${p.desc?`<p style="white-space:pre-line">${esc(p.desc)}</p>`:''}
+   <p class="soft">${ONE[statusOf(p)]}, dernière avancée ${ago(last(p))}</p>
+   ${n.length?`<div class="prog"><span class="bar"><i style="width:${k/n.length*100}%"></i></span>${count(k,'faite','faites')} sur ${n.length}</div>`:''}
+   ${/^https:\/\//.test(p.link||'')?`<p style="overflow-wrap:anywhere"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https:\/\//,''))}</a></p>`:''}
+`);
+  const T=[['todo','À finir',t.length],['ideas','Idées',d.length],['log','Avancées',l.length]];
+  put($('tabs'),T.map(([k,v,n])=>`<button type="button" data-act="part" data-id="${k}" data-k="part-${k}" aria-pressed="${k===part}">${v}${n?' '+n:''}</button>`).join(''));
+  for(const[k]of T)$('s-'+k).hidden=k!==part;
+  put($('todo'),t.map(x=>`<li class="t"><button type="button" class="ck" data-act="done" data-id="${esc(x.id)}" data-k="done-${esc(x.id)}" aria-label="C'est fait : ${esc(x.text)}"></button>${line('tasks',x)}</li>`).join('')||'<li class="empty">Rien à finir pour le moment.</li>');
+  put($('ideas'),d.map(x=>`<li class="t">${line('ideas',x,day(x.at))}</li>`).join('')||'<li class="empty">Pas encore d\'idée pour ce projet.</li>');
+  put($('log'),l.map(x=>`<li class="t">${line(x.k,x,`<span class="day">${date(x.at)}${x.k==='tasks'?', terminé':''}</span>`)}</li>`).join('')||'<li class="empty">Écris où tu t\'es arrêté : tu le retrouveras ici la prochaine fois.</li>');
+}
+let shown='';
+const lastTab=()=>{let t;try{t=localStorage.getItem('mes-projets-onglet')}catch{}return TABS.includes(t)?t:'projets'};
 function render(){
   if(!ready())return;
-  const m=/^#p-([\w-]+)$/.exec(location.hash);
+  const m=/^#p-([\w-]+)$/.exec(location.hash),t=location.hash.slice(1);
   cur=m&&S.projects.has(m[1])?m[1]:null;
-  $('home').hidden=!!cur;$('detail').hidden=!cur;
-  cur?detail():home();
-  if(shown!==cur){if(shown!==null||cur)scrollTo(0,0);if(shown){$('task').value='';$('noteText').value='';$('projIdea').value=''}shown=cur}
+  const tab=TABS.includes(t)?t:lastTab(),view=cur?'projet':tab,now=cur||tab;
+  if(!cur&&tab!==lastTab())try{localStorage.setItem('mes-projets-onglet',tab)}catch{}
+  if(shown!==now){part='todo';$('task').value=$('projIdea').value=$('noteText').value=''}
+  for(const v of['projet',...TABS])$('v-'+v).hidden=v!==view;
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+tab&&!cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  $('back').href='#'+lastTab();
+  ({projet,projets,idees,reglages(){showCopy()}})[view]();
+  if(shown&&shown!==now)scrollTo(0,0);
+  shown=now;tips();
 }
 
 /* ---------- sauvegarde ---------- */
@@ -324,52 +320,64 @@ function toast(msg,undo){
   const el=$('toast');el.firstElementChild.textContent=msg;el.lastElementChild.hidden=!undo;el.lastElementChild.onclick=()=>{el.hidden=true;undo?.()};
   el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?8000:5000);
 }
+const flip=(id,o)=>write('tasks/'+id,'update',o);
+const move=async(id)=>{const x=S.ideas.get(id),t='tasks/'+uid(),o=todo(x.project);
+  if(await write(t,'set',{project:x.project,text:x.text,done:false,ord:(o.at(-1)?.ord||0)+1,created:Date.now()})&&await write('ideas/'+id,'delete'))
+    toast('Ajoutée dans « À finir ».',async()=>{if(await write('ideas/'+id,'set',body(x)))write(t,'delete')})};
+async function rm(k,id){const o=S[k].get(id);if(await write(k+'/'+id,'delete'))toast('Supprimé.',()=>write(k+'/'+id,'set',body(o)))}
+async function rmP(id){const p=S.projects.get(id),kids=['tasks','notes','ideas'].flatMap(k=>all(k).filter(x=>x.project===id).map(x=>[k+'/'+x.id,body(x)]));
+  if(!await write('projects/'+id,'delete'))return;
+  if(cur===id)location.hash=lastTab();
+  for(const[path]of kids)await write(path,'delete');
+  toast('Supprimé.',async()=>{await write('projects/'+id,'set',body(p));for(const[path,d]of kids)await write(path,'set',d)})}
 const acts={
-  async done(id){const t=S.tasks.get(id);if(await write('tasks/'+id,'update',{done:true,doneAt:Date.now()}))toast('Fait, bien joué.',()=>write('tasks/'+id,'update',{done:false,doneAt:t.doneAt||0}))},
-  undone(id){write('tasks/'+id,'update',{done:false,doneAt:0})},
-  first(id){write('tasks/'+id,'update',{ord:(todo(cur)[0]?.ord||0)-1})},
-  async rm(k,id){const o=S[k].get(id);if(await write(k+'/'+id,'delete'))toast('Supprimé.',()=>write(k+'/'+id,'set',body(o)))},
-  del(id){acts.rm('tasks',id)},deln(id){acts.rm('notes',id)},deli(id){acts.rm('ideas',id)},editi(id){openT('ideas',id)},
-  async plan(id){const x=S.ideas.get(id),t='tasks/'+uid(),o=todo(x.project);
-    if(await write(t,'set',{project:x.project,text:x.text,done:false,ord:(o.at(-1)?.ord||0)+1,created:Date.now()})&&await write('ideas/'+id,'delete'))
-      toast('Ajoutée dans « À finir ».',async()=>{if(await write('ideas/'+id,'set',body(x)))write(t,'delete')})},
-  edit(id){openT('tasks',id)},editn(id){openT('notes',id)},
-  status(s){if(statusOf(S.projects.get(cur))!==s)write('projects/'+cur,'update',{status:s,touched:Date.now()})}
+  async done(id){if(await flip(id,{done:true,doneAt:Date.now()}))toast('Fait, bien joué.',()=>flip(id,{done:false,doneAt:0}))},
+  part(id){part=id;render()},
+  open(id,b){openT(b.dataset.kind,id)}
 };
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(b&&can())acts[b.dataset.act](b.dataset.id);
+  const b=e.target.closest('[data-act]');if(b&&can())acts[b.dataset.act](b.dataset.id,b);
   if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
 });
 
 /* ---------- formulaires ---------- */
 const sub=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();if(can())fn()});
 const send=async(field,path,data)=>{const v=field.value;field.value='';if(!await write(path,'set',data)&&!field.value)field.value=v};
-sub('fIdea',()=>{const n=$('idea').value.trim();if(!n)return;const t=Date.now();
-  send($('idea'),'projects/'+uid(),{name:n,desc:'',status:'idee',created:t,touched:t}).then(()=>{if(!$('idea').value)toast('Idée notée.')})});
-sub('fTask',()=>{const x=$('task').value.trim();if(!x)return;const o=todo(cur);
-  send($('task'),'tasks/'+uid(),{project:cur,text:x,done:false,ord:(o.at(-1)?.ord||0)+1,created:Date.now()})});
+sub('fIdea',()=>{const x=$('idea').value.trim(),p=$('ideaFor').value,t=Date.now();if(!x)return;
+  send($('idea'),...(p?['ideas/'+uid(),{project:p,text:x,at:t}]:['projects/'+uid(),{name:x,desc:'',status:'idee',link:'',where:'',created:t,touched:t}])).then(()=>{if(!$('idea').value)toast('Idée notée.')})});
+sub('fTask',()=>{const x=$('task').value.trim();if(x)send($('task'),'tasks/'+uid(),{project:cur,text:x,done:false,ord:(todo(cur).at(-1)?.ord||0)+1,created:Date.now()})});
 sub('fPi',()=>{const x=$('projIdea').value.trim();if(x)send($('projIdea'),'ideas/'+uid(),{project:cur,text:x,at:Date.now()})});
 sub('fNote',()=>{const x=$('noteText').value.trim();if(x)send($('noteText'),'notes/'+uid(),{project:cur,text:x,at:Date.now()})});
 
 $('pStatus').innerHTML=Object.entries(ONE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-function openP(p){editing=p.id;
-  $('pName').value=p.name||'';$('pDesc').value=p.desc||'';$('pStatus').value=statusOf(p);$('pLink').value=p.link||'';$('pWhere').value=p.where||'';
-  $('dP').showModal();$('pName').focus()}
-sub('fNew',async()=>{const name=$('newName').value.trim();if(!name)return;const t=Date.now(),id=uid();
-  if(await write('projects/'+id,'set',{name,desc:$('newDesc').value.trim(),status:'encours',link:'',where:'',created:t,touched:t})){$('newName').value=$('newDesc').value='';location.hash='p-'+id}});
+let start=false; // une idée qu'on transforme en projet
+function openP(p,go){editing=p?.id||null;start=!!go;const long=go&&p.name.length>80;
+  $('dPt').textContent=go?'Lancer ce projet':p?'Modifier le projet':'Nouveau projet';$('pMore').hidden=$('delP').hidden=!p||!!go;
+  $('pName').value=long?'':p?.name||'';$('pDesc').value=p?.desc||(long?p.name:'');$('pStatus').value=p&&!go?statusOf(p):'encours';$('pLink').value=p?.link||'';$('pWhere').value=p?.where||'';
+  $('dP').showModal();$('dP').scrollTop=0;$('pName').focus()}
+$('newP').onclick=()=>can()&&openP();
 $('editP').onclick=()=>can()&&openP(S.projects.get(cur));
-sub('fP',async()=>{const name=$('pName').value.trim();if(!name)return;
+$('delP').onclick=()=>{if(can()&&editing){$('dP').close();rmP(editing)}};
+sub('fP',async()=>{const name=$('pName').value.trim();if(!name)return;const t=Date.now(),id=editing||uid();
   const d={name,desc:$('pDesc').value.trim(),status:$('pStatus').value,link:$('pLink').value.trim(),where:$('pWhere').value.trim()};
-  if(await write('projects/'+editing,'update',d))$('dP').close()});
+  if(await write('projects/'+id,editing?'update':'set',editing?{...d,...(start&&{touched:t})}:{...d,created:t,touched:t})){$('dP').close();if(!editing||start)location.hash='p-'+id}});
+
 let tk=null;
-function openT(k,id){tk=[k,id];$('tText').value=S[k].get(id).text;$('dT').showModal();$('tText').focus()}
-sub('fT',async()=>{const x=$('tText').value.trim();if(x&&await write(tk.join('/'),'update',{text:x}))$('dT').close()});
-$('delP').onclick=async()=>{if(!can())return;const p=S.projects.get(cur),
-  kids=['tasks','notes','ideas'].flatMap(k=>all(k).filter(x=>x.project===p.id).map(x=>[k+'/'+x.id,body(x)]));
-  if(!await write('projects/'+p.id,'delete'))return;
-  location.hash='home';
-  for(const[path]of kids)await write(path,'delete');
-  toast(`« ${p.name} » supprimé.`,async()=>{await write('projects/'+p.id,'set',body(p));for(const[path,d]of kids)await write(path,'set',d)})};
+function openT(k,id){
+  const x=S[k].get(id),f=k==='projects'?'name':'text';tk={k,id,f};
+  const first=k==='tasks'&&!x.done&&todo(x.project)[0]?.id!==id;
+  const more=[k==='ideas'&&['Mettre dans À finir',()=>move(id)],k==='projects'&&['En faire un projet',()=>openP(S.projects.get(id),true)],
+    first&&['Faire en premier',()=>flip(id,{ord:(todo(x.project)[0].ord||0)-1})],k==='tasks'&&x.done&&['Remettre à finir',()=>flip(id,{done:false,doneAt:0})],
+    ['Supprimer',()=>k==='projects'?rmP(id):rm(k,id),1]].filter(Boolean);
+  $('dTt').textContent={tasks:x.done?'Terminé':'À finir',notes:'Avancée',ideas:'Idée',projects:'Idée de projet'}[k];
+  $('tText').value=x[f];
+  $('tMore').replaceChildren(...more.map(([t,fn,del])=>{const b=document.createElement('button');b.type='button';b.className='b'+(del?' quiet':'');b.textContent=t;
+    b.onclick=async()=>{if(!can()||!del&&!await saveT())return;$('dT').close();fn()};return b}));
+  $('dT').showModal();$('dTt').tabIndex=-1;$('dTt').focus();
+}
+async function saveT(){const v=$('tText').value.trim();if(!v)return false;
+  return S[tk.k].get(tk.id)?.[tk.f]===v||write(tk.k+'/'+tk.id,'update',{[tk.f]:v})}
+sub('fT',async()=>{if(await saveT())$('dT').close()});
 $('q').addEventListener('input',render);
 addEventListener('hashchange',render);
 document.addEventListener('visibilitychange',()=>document.hidden||render());
@@ -404,6 +412,7 @@ const ERR={reseau:"Pas de réseau. Tes changements partiront dès qu'il revient.
   droits:"Cette clé n'a pas accès à mes-projets-donnees. Vérifie le dépôt choisi et le droit « Contents : Read and write ».",github:"GitHub ne répond pas bien. L'app réessaiera toute seule.",fichier:"Le fichier en ligne est illisible. Rien n'a été changé dans cet appareil."};
 const sy=Synchro.state;
 function showSync(){
+  if(sy.on||sy.error)$('syncBox').open=true;
   $('syncOff').hidden=sy.on;$('syncOn').hidden=!sy.on;
   const at=sy.last?`${ago(sy.last)} à ${new Date(sy.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`:'';
   const t=sy.error?ERR[sy.error]||ERR.github:sy.busy&&!sy.last?'Connexion…':sy.on&&at?`Synchronisé ${at}.`:'';
@@ -422,12 +431,15 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let ask=null,waiting=null,tip=null,maj=false;
 function tips(){
+  const home=!$('v-projets').hidden;
   const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...all('projects').map(p=>p.created||Date.now()),Date.now());
   tip=waiting?{t:'Une nouvelle version est prête. Tes projets sont conservés.',b:'Mettre à jour',go(){maj=true;waiting.postMessage('maj')}}
-   :!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
-   :!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
-   :sy.on&&['cle','droits','fichier'].includes(sy.error)?{t:'La synchronisation est arrêtée. Tes projets restent dans cet appareil.',b:'Voir',go(){$('sync').scrollIntoView()}}
-   :!(sy.on&&Date.now()-sy.last<7*DAY)&&S.projects.size&&old('copie',14)&&old('tardcopie',3)&&Date.now()-first>DAY&&(standalone||!ios)?{t:mem.get('copie')?'Ta dernière copie de secours date un peu.':"Tu n'as pas encore de copie de secours.",b:'Garder une copie',k:'tardcopie',go:copy}:null;
+   :home&&!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
+   :home&&!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
+   :sy.on&&['cle','droits','fichier'].includes(sy.error)?{t:'La synchronisation est arrêtée. Tes projets restent dans cet appareil.',b:'Voir',go(){$('syncBox').open=true;location.hash='reglages'}}
+   :null;
+  const late=!(sy.on&&Date.now()-sy.last<7*DAY)&&S.projects.size>0&&old('copie',14)&&Date.now()-first>DAY;
+  $('dot').hidden=!late;$('lastCopy').className=late?'bad':'soft';
   $('tip').hidden=!tip;if(!tip)return;
   $('tip').firstElementChild.textContent=tip.t;$('tipGo').hidden=!tip.b;$('tipGo').textContent=tip.b||'';$('tipNo').hidden=!tip.k;
 }
@@ -446,7 +458,6 @@ if(Donnees.ok()){
   navigator.storage?.persist?.();
 }else{
   $('note').textContent="Ce navigateur refuse d'enregistrer : rien ne sera gardé. Ouvre l'app dans Safari ou Chrome, hors navigation privée.";$('note').hidden=false;
-  put($('now'),'<h2>Enregistrement impossible ici</h2>');
 }
 showCopy();
 if(db){Donnees.onEdit=()=>Synchro.later();Synchro.start(showSync)}else tips();
