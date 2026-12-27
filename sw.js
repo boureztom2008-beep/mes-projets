@@ -1,6 +1,6 @@
 // Garde l'app dans l'appareil pour l'ouvrir sans internet.
 // À chaque changement de l'app, augmenter VERSION : les appareils proposent alors « Mettre à jour ».
-const VERSION = 'v5';
+const VERSION = 'v6';
 const PREFIX = 'mes-projets-', CACHE = PREFIX + VERSION, FONTS = PREFIX + 'polices';
 const FILES = ['./', 'donnees.js', 'synchro.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap';

@@ -150,10 +150,10 @@ dialog .seg button{border-color:var(--line);padding:8px 0;font-size:14px}
     <h1>Salle</h1>
     <div id="gym" class="stackf"></div>
     <form id="fNoteSalle" class="stackf" hidden>
-      <label for="gymText">Colle ta note avec tes séances<textarea id="gymText" rows="8" maxlength="8000" placeholder="Exemple :
+      <label for="gymText"><span id="gymLab"></span><textarea id="gymText" rows="8" maxlength="8000" placeholder="Exemple :
 Jambes (mercredi)
 Squat : 50kg"></textarea></label>
-      <div class="row"><button class="b full">Créer mes séances</button><button class="b quiet" type="button" data-act="newS">Créer à la main</button></div>
+      <div class="row"><button class="b full" id="gymGo"></button><button class="b quiet" type="button" id="gymHand" data-act="newS">Créer à la main</button></div>
     </form>
   </section>
   <section class="side" id="gymSide" style="gap:20px" hidden>
@@ -361,7 +361,8 @@ const chosen=()=>S.seances.get(pick.day===ymd(Date.now())?pick.id:'')||next().s;
 const jourId=s=>ymd(Date.now())+'-'+s;
 const hist=e=>all('jours').filter(j=>j.sets?.[e]).sort((a,b)=>a.day<b.day?1:-1).map(j=>({day:j.day,...j.sets[e]}));
 function salle(){
-  const l=seances(),none=!l.length;$('fNoteSalle').hidden=!none&&!coller;$('gymSide').hidden=none;
+  const l=seances(),none=!l.length;$('fNoteSalle').hidden=!none&&!coller;$('gymHand').hidden=!none;$('gymGo').textContent=none?'Créer mes séances':'Ajouter ces exos';
+  $('gymLab').textContent=none?'Colle ta note avec tes séances':`Colle les exos de « ${chosen().name} », ou toute ta note`;$('gymSide').hidden=none;
   if(none)return put($('gym'),'<p>Chaque ligne « exo : poids » devient un exo que tu pourras cocher. Tu peux mettre les jours entre parenthèses après le nom de la séance.</p>');
   const n=next(),s=chosen(),ex=exosOf(s.id),sets=S.jours.get(jourId(s.id))?.sets||{},k=ex.filter(e=>sets[e.id]).length,today=ymd(Date.now());
   const when=n.i<0?'Choisis les jours de tes séances avec « Modifier la séance ».':n.i===0?`Aujourd'hui, ${JOURS[new Date().getDay()]} : ${n.s.name}.`:`Repos aujourd'hui. Prochaine séance ${n.i===1?'demain':JOURS[(new Date().getDay()+n.i)%7]} : ${n.s.name}.`;
@@ -378,7 +379,7 @@ function salle(){
 }
 // Lit une note : une ligne sans chiffre ouvre une séance, « exo : 30kg/bras » ajoute un exo.
 function lire(t){
-  const out=[];let s=null;
+  let s={name:'',days:[],exos:[]};const out=[s]; // sans titre : pour la séance affichée
   for(let x of t.split(/\r?\n/)){
     x=x.replace(/^[\s\-•*]+/,'').trim();if(!x)continue;
     if(!/\d/.test(x)){
@@ -388,7 +389,7 @@ function lire(t){
       if(name)out.push(s={name:first(name).slice(0,80),days,exos:[]});
       continue;
     }
-    const i=x.search(/\s*:/);if(!s||i<1||!/\d\s*kg/i.test(x))continue;
+    const c=x.search(/\s*:/),i=c<0?x.search(/\s*\d+(?:[.,]\d+)?\s*kg/i):c;if(i<1||!/\d\s*kg/i.test(x))continue;
     const name=first(x.slice(0,i).trim()),v=x.slice(i).replace(/^\s*:\s*/,''),reps=/\d+\s*[x×]\s*\d+/i.exec(v)?.[0]||'';
     const w=[...v.replace(reps,'').matchAll(/([^\d,;]*?)(\d+(?:[.,]\d+)?)\s*kg\s*(?:\/\s*([^\s,;]+))?/gi)];
     for(const m of w){const lab=w.length>1?m[1].trim():'';s.exos.push({name:(name+(lab?' '+lab:'')).slice(0,120),kg:+m[2].replace(',','.'),per:m[3]?'par '+m[3]:'',reps})}
@@ -498,8 +499,8 @@ sub('fNoteSalle',async()=>{
   const l=lire($('gymText').value),t=Date.now();if(!l.length)return toast('Aucun exo trouvé. Écris par exemple « Tirage vertical : 50kg ».');
   const key=s=>norm(s).replace(/[^a-z0-9]|s\b/g,''),head=s=>key(norm(s).split(/[^a-z0-9]+/)[0]);let n=0;
   for(const s of l){
-    const old=seances().find(x=>head(x.name)===head(s.name)),id=old?.id||uid(),days=s.days.join(',');
-    if(!old){if(!await write('seances/'+id,'set',{name:s.name,days,ord:(seances().at(-1)?.ord||0)+1,created:t}))return}
+    const old=s.name?seances().find(x=>head(x.name)===head(s.name)):chosen(),id=old?.id||uid(),days=s.days.join(',');
+    if(!old){if(!await write('seances/'+id,'set',{name:s.name||'Ma séance',days,ord:(seances().at(-1)?.ord||0)+1,created:t}))return}
     else if(days&&days!==old.days&&!await write('seances/'+id,'update',{days}))return;
     const rest=old?exosOf(id):[];
     for(const[j,e]of s.exos.entries()){
