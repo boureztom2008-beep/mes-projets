@@ -103,7 +103,9 @@ dialog form{display:grid;gap:14px}
 #toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;min-height:40px;padding:0 10px}
 #note{padding:calc(12px + env(safe-area-inset-top)) max(5vw,18px) 12px;background:var(--btn);color:var(--btnink)}
 #tip{border:1.5px solid var(--fline);border-radius:4px;padding:14px 16px;display:grid;gap:10px;justify-items:start}
-#save p{margin:14px 0}
+#save p,#sync p{margin:14px 0}
+#fKey{margin:14px 0}
+#syncState.bad{background:var(--field);color:var(--fink);padding:10px 12px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -134,9 +136,23 @@ dialog form{display:grid;gap:14px}
     <input id="q" type="search" placeholder="Chercher dans mes projets" aria-label="Chercher dans mes projets" autocomplete="off" style="margin-top:28px">
     <div id="groups"></div>
     <div id="recent"></div>
+    <section class="group" id="sync">
+      <h3>Synchronisation</h3>
+      <div id="syncOff">
+        <p>Retrouve les mêmes projets sur ton téléphone et ton Mac. Il faut une clé GitHub, à créer une seule fois puis à coller ici.</p>
+        <p><a href="https://github.com/settings/personal-access-tokens/new?name=Mes%20projets&amp;description=Synchro%20de%20Mes%20projets&amp;target_name=boureztom2008-beep&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">Créer ma clé sur GitHub</a></p>
+        <p class="small soft">Dans « Repository access », choisis « Only select repositories », puis mes-projets-donnees. La clé reste dans cet appareil.</p>
+        <form class="line" id="fKey">
+          <input id="key" type="password" aria-label="Clé GitHub" placeholder="Colle ta clé ici" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button class="b full" id="keyGo">Connecter</button>
+        </form>
+      </div>
+      <p id="syncState" role="status" hidden></p>
+      <div class="row" id="syncOn" hidden><button class="b full" type="button" id="syncNow">Synchroniser</button><button class="b quiet" type="button" id="syncStop">Déconnecter</button></div>
+    </section>
     <section class="group" id="save">
       <h3>Copie de secours</h3>
-      <p>Tes projets sont enregistrés dans cet appareil, même sans internet. Garde une copie de temps en temps : elle ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
+      <p>Tes projets sont enregistrés dans cet appareil, même sans internet. Une copie ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
       <p class="soft" id="lastCopy"></p>
       <div class="row"><button class="b full" type="button" id="copy">Garder une copie</button><button class="b" type="button" data-restore>Reprendre une copie</button></div>
       <input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de la copie">
@@ -204,6 +220,7 @@ dialog form{display:grid;gap:14px}
 <div id="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
 
 <script src="donnees.js"></script>
+<script src="synchro.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -382,6 +399,24 @@ $('file').onchange=async()=>{
   }catch{toast("La copie n'a pas pu être reprise.")}
 };
 
+/* ---------- synchronisation ---------- */
+const ERR={reseau:"Pas de réseau. Tes changements partiront dès qu'il revient.",cle:'GitHub refuse la clé : elle est fausse, supprimée ou expirée. Crée-en une nouvelle et colle-la ici.',
+  droits:"Cette clé n'a pas accès à mes-projets-donnees. Vérifie le dépôt choisi et le droit « Contents : Read and write ».",github:"GitHub ne répond pas bien. L'app réessaiera toute seule.",fichier:"Le fichier en ligne est illisible. Rien n'a été changé dans cet appareil."};
+const sy=Synchro.state;
+function showSync(){
+  $('syncOff').hidden=sy.on;$('syncOn').hidden=!sy.on;
+  const at=sy.last?`${ago(sy.last)} à ${new Date(sy.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`:'';
+  const t=sy.error?ERR[sy.error]||ERR.github:sy.busy&&!sy.last?'Connexion…':sy.on&&at?`Synchronisé ${at}.`:'';
+  if($('syncState').textContent!==t)$('syncState').textContent=t;
+  $('syncState').hidden=!t;$('syncState').className=sy.error&&sy.error!=='reseau'?'bad':'soft';
+  tips();
+}
+$('fKey').addEventListener('submit',async e=>{e.preventDefault();const k=$('key').value.trim();if(!k||!can())return;
+  $('keyGo').disabled=true;const ok=await Synchro.connect(k);$('keyGo').disabled=false;
+  if(ok){$('key').value='';if(!sy.error)toast('Synchronisation activée.')}});
+$('syncNow').onclick=()=>Synchro.now();
+$('syncStop').onclick=()=>{Synchro.disconnect();toast('Déconnecté. Tes projets restent dans cet appareil.')};
+
 /* ---------- conseils : mise à jour, installation, copie ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -391,7 +426,8 @@ function tips(){
   tip=waiting?{t:'Une nouvelle version est prête. Tes projets sont conservés.',b:'Mettre à jour',go(){maj=true;waiting.postMessage('maj')}}
    :!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
    :!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
-   :S.projects.size&&old('copie',14)&&old('tardcopie',3)&&Date.now()-first>DAY&&(standalone||!ios)?{t:mem.get('copie')?'Ta dernière copie de secours date un peu.':"Tu n'as pas encore de copie de secours.",b:'Garder une copie',k:'tardcopie',go:copy}:null;
+   :sy.on&&['cle','droits','fichier'].includes(sy.error)?{t:'La synchronisation est arrêtée. Tes projets restent dans cet appareil.',b:'Voir',go(){$('sync').scrollIntoView()}}
+   :!(sy.on&&Date.now()-sy.last<7*DAY)&&S.projects.size&&old('copie',14)&&old('tardcopie',3)&&Date.now()-first>DAY&&(standalone||!ios)?{t:mem.get('copie')?'Ta dernière copie de secours date un peu.':"Tu n'as pas encore de copie de secours.",b:'Garder une copie',k:'tardcopie',go:copy}:null;
   $('tip').hidden=!tip;if(!tip)return;
   $('tip').firstElementChild.textContent=tip.t;$('tipGo').hidden=!tip.b;$('tipGo').textContent=tip.b||'';$('tipNo').hidden=!tip.k;
 }
@@ -412,7 +448,8 @@ if(Donnees.ok()){
   $('note').textContent="Ce navigateur refuse d'enregistrer : rien ne sera gardé. Ouvre l'app dans Safari ou Chrome, hors navigation privée.";$('note').hidden=false;
   put($('now'),'<h2>Enregistrement impossible ici</h2>');
 }
-showCopy();tips();
+showCopy();
+if(db){Donnees.onEdit=()=>Synchro.later();Synchro.start(showSync)}else tips();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(r=>{
     const see=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){waiting=w;tips()}});
