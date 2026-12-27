@@ -103,6 +103,9 @@ dialog .seg button{border-color:var(--line);padding:8px 0;font-size:14px}
 .e .txt:hover{text-decoration:none}
 .e .kg{flex:none;font-weight:600;font-size:18px;text-align:end}
 .e .up{display:inline-block;background:var(--field);color:var(--fink);padding:1px 7px;border-radius:3px;font-size:14px;font-weight:600}
+.e .day.per{text-align:end}
+.e label{display:flex;align-items:center;gap:6px;flex:none;font-size:16px;padding:6px 0}
+.e label input{width:82px;min-height:44px;text-align:end;font-weight:600;font-size:18px;padding:6px 10px}
 .e.ok .txt{color:var(--soft)}
 .ck.on::before{background:var(--btn);border-color:var(--btn)}
 .ck.on::after{content:"";position:absolute;width:7px;height:13px;border:solid var(--btnink);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
@@ -147,16 +150,16 @@ dialog .seg button{border-color:var(--line);padding:8px 0;font-size:14px}
     <h1>Salle</h1>
     <div id="gym" class="stackf"></div>
     <form id="fNoteSalle" class="stackf" hidden>
-      <label for="gymText">Colle ta note avec tes séances<textarea id="gymText" rows="8" maxlength="8000" placeholder="DOS BICEPS (mardi, vendredi)
-Tirage vertical : 50kg
-Curl marteau : 10kg"></textarea></label>
+      <label for="gymText">Colle ta note avec tes séances<textarea id="gymText" rows="8" maxlength="8000" placeholder="Exemple :
+Jambes (mercredi)
+Squat : 50kg"></textarea></label>
       <div class="row"><button class="b full">Créer mes séances</button><button class="b quiet" type="button" data-act="newS">Créer à la main</button></div>
     </form>
   </section>
   <section class="side" id="gymSide" style="gap:20px" hidden>
     <ul id="exos"></ul>
     <form class="line" id="fExo"><input id="exo" aria-label="Nom de l'exo" placeholder="Ajouter un exo" autocomplete="off" maxlength="120"><button class="b full">Ajouter</button></form>
-    <div class="row"><button class="b" type="button" data-act="editS">Modifier la séance</button><button class="b quiet" type="button" data-act="newS">Nouvelle séance</button></div>
+    <div class="row"><button class="b" type="button" data-act="editS">Modifier la séance</button><button class="b quiet" type="button" data-act="newS">Nouvelle séance</button><button class="b quiet" type="button" data-act="coller">Coller une liste</button></div>
   </section>
 </main>
 
@@ -352,13 +355,13 @@ const seances=()=>all('seances').sort(byOrd), exosOf=s=>all('exos').filter(e=>e.
 const daysOf=s=>String(s.days||'').split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
 const kg=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' kg';
 const first=s=>s.charAt(0).toUpperCase()+s.slice(1);
-let pick={};
+let pick={},coller=false;
 function next(){const l=seances(),t=new Date().getDay();for(let i=0;i<7;i++){const s=l.find(s=>daysOf(s).includes((t+i)%7));if(s)return{s,i}}return{s:l[0],i:-1}}
 const chosen=()=>S.seances.get(pick.day===ymd(Date.now())?pick.id:'')||next().s;
 const jourId=s=>ymd(Date.now())+'-'+s;
 const hist=e=>all('jours').filter(j=>j.sets?.[e]).sort((a,b)=>a.day<b.day?1:-1).map(j=>({day:j.day,...j.sets[e]}));
 function salle(){
-  const l=seances(),none=!l.length;$('fNoteSalle').hidden=!none;$('gymSide').hidden=none;
+  const l=seances(),none=!l.length;$('fNoteSalle').hidden=!none&&!coller;$('gymSide').hidden=none;
   if(none)return put($('gym'),'<p>Chaque ligne « exo : poids » devient un exo que tu pourras cocher. Tu peux mettre les jours entre parenthèses après le nom de la séance.</p>');
   const n=next(),s=chosen(),ex=exosOf(s.id),sets=S.jours.get(jourId(s.id))?.sets||{},k=ex.filter(e=>sets[e.id]).length,today=ymd(Date.now());
   const when=n.i<0?'Choisis les jours de tes séances avec « Modifier la séance ».':n.i===0?`Aujourd'hui, ${JOURS[new Date().getDay()]} : ${n.s.name}.`:`Repos aujourd'hui. Prochaine séance ${n.i===1?'demain':JOURS[(new Date().getDay()+n.i)%7]} : ${n.s.name}.`;
@@ -367,9 +370,11 @@ function salle(){
    <div class="seg" role="group" aria-label="Séance">${l.map(x=>`<button type="button" data-act="seance" data-id="${esc(x.id)}" data-k="se-${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.name)}</button>`).join('')}</div>
    ${ex.length?`<div class="prog"><span class="bar"><i style="width:${k/ex.length*100}%"></i></span>${k===ex.length?'Séance terminée':`${count(k,'fait','faits')} sur ${ex.length}`}</div>`:''}
    ${before?`<p class="soft small">Dernière fois : ${ago(noon(before))}</p>`:''}`);
+  if(document.activeElement?.dataset.kg)return; // ne pas redessiner sous les doigts
   put($('exos'),ex.map(e=>{const on=!!sets[e.id],p=hist(e.id).find(h=>h.day<today),up=p&&p.kg!==undefined&&e.kg>p.kg?e.kg-p.kg:0;
     return `<li class="t e${on?' ok':''}"><button type="button" class="ck${on?' on':''}" data-act="set" data-id="${esc(e.id)}" data-k="set-${esc(e.id)}" aria-pressed="${on}" aria-label="Fait : ${esc(e.name)}"></button>
-    <button type="button" class="txt" data-act="exo" data-id="${esc(e.id)}" data-k="exo-${esc(e.id)}"><span>${esc(e.name)}${e.reps?`<span class="day">${esc(e.reps)}</span>`:''}${up?` <span class="up">+${kg(up)}</span>`:''}</span><span class="kg">${e.kg!==undefined?kg(e.kg):'<span class="soft small">Poids ?</span>'}${e.per?`<span class="day">${esc(e.per)}</span>`:''}</span></button></li>`}).join('')||'<li class="empty">Pas encore d\'exo dans cette séance.</li>');
+    <button type="button" class="txt" data-act="exo" data-id="${esc(e.id)}" data-k="exo-${esc(e.id)}"><span>${esc(e.name)}${e.reps||e.per?`<span class="day">${esc([e.per,e.reps].filter(Boolean).join(', '))}</span>`:''}${up?` <span class="up">+${kg(up)}</span>`:''}</span></button>
+    <label><input data-kg="${esc(e.id)}" data-k="kg-${esc(e.id)}" inputmode="decimal" autocomplete="off" maxlength="7" enterkeyhint="done" value="${e.kg===undefined?'':String(e.kg).replace('.',',')}" aria-label="Poids en kg : ${esc(e.name)}"> kg</label></li>`}).join('')||'<li class="empty">Pas encore d\'exo dans cette séance.</li>');
 }
 // Lit une note : une ligne sans chiffre ouvre une séance, « exo : 30kg/bras » ajoute un exo.
 function lire(t){
@@ -437,10 +442,11 @@ const acts={
   async done(id){if(await flip(id,{done:true,doneAt:Date.now()}))toast('Fait, bien joué.',()=>flip(id,{done:false,doneAt:0}))},
   part(id){part=id;render()},
   seance(id){pick={id,day:ymd(Date.now())};render()},
-  set(id){const e=S.exos.get(id),j=S.jours.get(jourId(e.seance)),sets={...j?.sets};
+  async set(id){if(document.activeElement?.dataset.kg){document.activeElement.blur();await new Promise(r=>setTimeout(r,60))}
+    const e=S.exos.get(id),j=S.jours.get(jourId(e.seance)),sets={...j?.sets};
     if(sets[id])delete sets[id];else sets[id]={...(e.kg!==undefined&&{kg:e.kg}),...(e.reps&&{reps:e.reps})};
     write('jours/'+jourId(e.seance),'set',{seance:e.seance,day:ymd(Date.now()),sets})},
-  exo(id){openE(id)},newS(){openS()},editS(){openS(chosen())},
+  exo(id){openE(id)},newS(){openS()},coller(){coller=!coller;render();if(coller){scrollTo(0,0);$('gymText').focus()}},editS(){openS(chosen())},
   open(id,b){openT(b.dataset.kind,id)}
 };
 document.addEventListener('click',e=>{
@@ -487,11 +493,21 @@ async function saveT(){const v=$('tText').value.trim();if(!v)return false;
   return S[tk.k].get(tk.id)?.[tk.f]===v||write(tk.k+'/'+tk.id,'update',{[tk.f]:v})}
 sub('fT',async()=>{if(await saveT())$('dT').close()});
 /* ---------- formulaires de la salle ---------- */
+// Coller une liste crée les séances, ou complète et met à jour celles qui existent déjà.
 sub('fNoteSalle',async()=>{
   const l=lire($('gymText').value),t=Date.now();if(!l.length)return toast('Aucun exo trouvé. Écris par exemple « Tirage vertical : 50kg ».');
-  let n=0;for(const[i,s]of l.entries()){const id=uid();if(!await write('seances/'+id,'set',{name:s.name,days:s.days.join(','),ord:i+1,created:t}))return;
-    for(const[j,e]of s.exos.entries()){if(!await write('exos/'+uid(),'set',{seance:id,...e,ord:j+1,created:t}))return;n++}}
-  $('gymText').value='';toast(`${count(l.length,'séance','séances')} et ${count(n,'exo','exos')} ajoutés.`)});
+  const key=s=>norm(s).replace(/[^a-z0-9]|s\b/g,''),head=s=>key(norm(s).split(/[^a-z0-9]+/)[0]);let n=0;
+  for(const s of l){
+    const old=seances().find(x=>head(x.name)===head(s.name)),id=old?.id||uid(),days=s.days.join(',');
+    if(!old){if(!await write('seances/'+id,'set',{name:s.name,days,ord:(seances().at(-1)?.ord||0)+1,created:t}))return}
+    else if(days&&days!==old.days&&!await write('seances/'+id,'update',{days}))return;
+    const rest=old?exosOf(id):[];
+    for(const[j,e]of s.exos.entries()){
+      const k=rest.findIndex(x=>key(x.name)===key(e.name)),x=k<0?null:rest.splice(k,1)[0];
+      if(!(x?await putExo(x.id,{...body(x),kg:e.kg,...(e.per&&{per:e.per}),...(e.reps&&{reps:e.reps}),ord:j+1}):await write('exos/'+uid(),'set',{seance:id,...e,ord:j+1,created:t})))return;n++}
+    for(const[j,x]of rest.entries())if(!await write('exos/'+x.id,'update',{ord:s.exos.length+j+1}))return;
+  }
+  $('gymText').value='';coller=false;render();toast(`${count(l.length,'séance','séances')} et ${count(n,'exo','exos')} en place.`)});
 sub('fExo',()=>{const x=$('exo').value.trim(),s=chosen();if(x&&s)send($('exo'),'exos/'+uid(),{seance:s.id,name:x,ord:(exosOf(s.id).at(-1)?.ord||0)+1,created:Date.now()})});
 let ex=null,se=null,sd=[];
 function openE(id){const e=S.exos.get(id),h=hist(id),l=exosOf(e.seance),i=l.findIndex(x=>x.id===id),best=Math.max(...h.map(x=>x.kg??-1));ex=id;
@@ -503,10 +519,22 @@ sub('fE',async()=>{
   const v=$('eKg').value.trim().replace(',','.'),n=v===''?undefined:+v,e=S.exos.get(ex),name=$('eName').value.trim();
   if(!name||!e)return;if(n!==undefined&&!(n>=0&&n<2000))return toast('Le poids doit être un nombre, par exemple 22,5.');
   const d={...body(e),name,reps:$('eReps').value.trim(),per:$('ePer').value.trim()};if(n===undefined)delete d.kg;else d.kg=n;
-  if(!await write('exos/'+ex,'set',d))return;
-  const j=S.jours.get(jourId(e.seance));
-  if(j?.sets?.[ex])await write('jours/'+jourId(e.seance),'set',{...body(j),sets:{...j.sets,[ex]:{...(d.kg!==undefined&&{kg:d.kg}),...(d.reps&&{reps:d.reps})}}});
-  $('dE').close()});
+  if(await putExo(ex,d))$('dE').close()});
+// Enregistre un exo, et corrige la séance du jour s'il y est déjà coché.
+async function putExo(id,d){
+  if(!await write('exos/'+id,'set',d))return false;
+  const j=S.jours.get(jourId(d.seance));
+  if(j?.sets?.[id])await write('jours/'+jourId(d.seance),'set',{...body(j),sets:{...j.sets,[id]:{...(d.kg!==undefined&&{kg:d.kg}),...(d.reps&&{reps:d.reps})}}});
+  return true}
+// Le poids se change directement dans la liste.
+const shown1=e=>e.kg===undefined?'':String(e.kg).replace('.',',');
+$('exos').addEventListener('focusin',e=>{if(e.target.dataset.kg)e.target.select()});
+$('exos').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.kg)e.target.blur()});
+$('exos').addEventListener('change',e=>{const id=e.target.dataset.kg,x=id&&S.exos.get(id);if(!x)return;
+  const v=e.target.value.trim().replace(',','.'),n=v===''?undefined:+v;
+  if(n!==undefined&&!(n>=0&&n<2000)){e.target.value=shown1(x);return toast('Le poids doit être un nombre, par exemple 22,5.')}
+  const d=body(x);if(n===undefined)delete d.kg;else d.kg=n;putExo(id,d)});
+$('exos').addEventListener('focusout',e=>{if(e.target.dataset.kg)setTimeout(render,30)});
 const shift=async k=>{const e=S.exos.get(ex),l=exosOf(e.seance),i=l.findIndex(x=>x.id===ex);if(!l[i+k])return;
   [l[i],l[i+k]]=[l[i+k],l[i]];for(const[n,x]of l.entries())if(x.ord!==n+1)await write('exos/'+x.id,'update',{ord:n+1});
   $('eUp').disabled=i+k===0;$('eDown').disabled=i+k===l.length-1};
@@ -574,7 +602,7 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 let ask=null,waiting=null,tip=null,maj=false;
 function tips(){
   const home=!$('v-projets').hidden;
-  const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...[...all('projects'),...all('seances')].map(p=>p.created||Date.now()),Date.now());
+  const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...[...all('projects'),...all('seances')].map(p=>p.created>1?p.created:Date.now()),Date.now());
   tip=waiting?{t:'Une nouvelle version est prête. Tes projets sont conservés.',b:'Mettre à jour',go(){maj=true;waiting.postMessage('maj')}}
    :home&&!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
    :home&&!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
