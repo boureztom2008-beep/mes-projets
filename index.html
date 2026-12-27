@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes projets</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Suivre ses projets, ses idées et ce qu'il reste à finir">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b8f5d0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#123524" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes projets">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b0d0c);--ink:light-dark(#0a0a0a,#eefaf2);--soft:light-dark(#5a5f5c,#9fb0a6);--line:light-dark(#dcdfdd,#2a322d);
+--field:light-dark(#b8f5d0,#123524);--fink:light-dark(#0a0a0a,#c9f9dc);--fsoft:light-dark(#2c4a38,#9bd0b2);--fline:light-dark(#0a0a0a40,#b8f5d040);
+--btn:light-dark(#0a0a0a,#b8f5d0);--btnink:light-dark(#fff,#0a0a0a);--bar:light-dark(#0a0a0a,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+
+.view{display:grid;min-height:100vh}
+.field{background:var(--field);color:var(--fink);padding:calc(24px + env(safe-area-inset-top)) max(5vw,18px) 32px;display:flex;flex-direction:column;gap:24px}
+.side{padding:28px max(5vw,18px) calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:820px){
+ .view{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+ .field{position:sticky;top:0;height:100vh;overflow-y:auto;padding:40px clamp(28px,4vw,64px)}
+ .side{padding:40px clamp(28px,4vw,64px) 96px}
+}
+.field .soft{color:var(--fsoft)}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.top{font-size:18px;font-weight:700}
+.now{margin-block:auto;display:grid;gap:20px;justify-items:start}
+.now h2,.big{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700}
+.next{border-top:2px solid var(--fink);padding-top:14px;width:100%;display:grid;gap:4px}
+.next b{font-size:20px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.b{min-height:44px;padding:9px 18px;border-radius:4px;border:1.5px solid var(--btn);background:none;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b.full{background:var(--btn);color:var(--btnink)}
+.b:hover{opacity:.8}
+.b.quiet{border-color:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+input,textarea,select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+textarea{display:block;resize:vertical;min-height:84px}
+.field input{border-color:var(--fline)}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+.line{display:flex;gap:8px;align-items:end}
+.line>label,.line>input{flex:1}
+.stackf{display:grid;gap:8px}
+
+.group{margin-top:34px}
+.group>h3,.sec>h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px}
+.group>h3 span,.sec>h2 span{font-weight:500;color:var(--soft)}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.p:hover strong{text-decoration:underline;text-underline-offset:3px}
+.p strong{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.p .n{grid-column:1/-1;overflow-wrap:anywhere}
+.p .when{font-size:14px;color:var(--soft);padding-top:3px;white-space:nowrap}
+.p .stale{color:var(--ink);background:var(--field);padding:2px 8px;border-radius:3px;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--bar)}
+.prog{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:14px;color:var(--soft);margin-top:6px}
+.field .prog{color:var(--fsoft);width:100%}.field .bar{background:var(--fline)}
+.empty{padding:18px 0;color:var(--soft)}
+
+.sec+.sec{margin-top:44px}
+.sec form{margin-block:16px 6px}
+.t{display:flex;gap:4px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.t .txt{flex:1;padding:10px 6px;overflow-wrap:anywhere;white-space:pre-line}
+.t:first-child .txt.first{font-weight:600}
+.ic{width:44px;height:44px;flex:none;border:0;background:none;border-radius:4px;display:grid;place-items:center;color:var(--soft)}
+.ic:hover{background:var(--field);color:var(--ink)}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ck::before{content:"";width:22px;height:22px;border:2px solid var(--ink);border-radius:4px}
+.ck:hover::before{background:var(--btn)}
+.ck.on::before{background:var(--btn)}
+.ck.on{position:relative}
+.ck.on::after{content:"";position:absolute;width:6px;height:11px;border:solid var(--btnink);border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.day{font-size:14px;color:var(--soft);display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--fline);background:none;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.where{overflow-wrap:anywhere}
+
+dialog{border:0;border-radius:6px;background:var(--bg);color:var(--ink);padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:24px;margin-bottom:18px}
+dialog form{display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:4px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:48px;z-index:9}
+#toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;min-height:40px;padding:0 10px}
+#note{padding:calc(12px + env(safe-area-inset-top)) max(5vw,18px) 12px;background:var(--btn);color:var(--btnink)}
+#tip{border:1.5px solid var(--fline);border-radius:4px;padding:14px 16px;display:grid;gap:10px;justify-items:start}
+#save p{margin:14px 0}
+</style>
+</head>
+<body>
+<p id="note" role="status" hidden></p>
+
+<main class="view" id="home">
+  <section class="field">
+    <h1 class="top">Mes projets</h1>
+    <div id="tip" role="status" hidden><p></p><div class="row"><button class="b full" type="button" id="tipGo"></button><button class="b quiet" type="button" id="tipNo">Plus tard</button></div></div>
+    <div class="now" id="now"><p>Chargement de tes projets…</p></div>
+    <form class="line" id="fIdea">
+      <label for="idea">Une idée ? Note-la avant de l'oublier
+        <input id="idea" autocomplete="off" maxlength="120" placeholder="Une appli pour…"></label>
+      <button class="b full">Noter</button>
+    </form>
+  </section>
+  <section class="side">
+    <div class="sec">
+      <h2>Ajouter un projet</h2>
+      <form id="fNew" class="stackf">
+        <input id="newName" aria-label="Nom du projet" placeholder="Nom du projet" required maxlength="120" autocomplete="off">
+        <div class="line">
+          <input id="newDesc" aria-label="C'est quoi, en une phrase" placeholder="C'est quoi ? (facultatif)" maxlength="500" autocomplete="off">
+          <button class="b full">Ajouter</button>
+        </div>
+      </form>
+    </div>
+    <input id="q" type="search" placeholder="Chercher dans mes projets" aria-label="Chercher dans mes projets" autocomplete="off" style="margin-top:28px">
+    <div id="groups"></div>
+    <div id="recent"></div>
+    <section class="group" id="save">
+      <h3>Copie de secours</h3>
+      <p>Tes projets sont enregistrés dans cet appareil, même sans internet. Garde une copie de temps en temps : elle ramène tout si tu perds ton téléphone ou si tu supprimes l'app.</p>
+      <p class="soft" id="lastCopy"></p>
+      <div class="row"><button class="b full" type="button" id="copy">Garder une copie</button><button class="b" type="button" data-restore>Reprendre une copie</button></div>
+      <input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de la copie">
+    </section>
+  </section>
+</main>
+
+<main class="view" id="detail" hidden>
+  <section class="field">
+    <a class="top" href="#home">← Mes projets</a>
+    <div class="now" id="head"></div>
+    <div class="row">
+      <button class="b" id="editP" type="button">Modifier</button>
+      <button class="b quiet" id="delP" type="button">Supprimer</button>
+    </div>
+  </section>
+  <section class="side">
+    <div class="sec">
+      <h2>À finir <span id="nTodo"></span></h2>
+      <form class="line" id="fTask">
+        <input id="task" aria-label="Chose à finir" placeholder="Ajouter une chose à finir" autocomplete="off" maxlength="300">
+        <button class="b full">Ajouter</button>
+      </form>
+      <ul id="todo"></ul>
+    </div>
+    <div class="sec">
+      <h2>Idées <span id="nIdeas"></span></h2>
+      <form class="line" id="fPi">
+        <input id="projIdea" aria-label="Idée pour ce projet" placeholder="Noter une idée pour ce projet" autocomplete="off" maxlength="1000">
+        <button class="b full">Noter</button>
+      </form>
+      <ul id="ideas"></ul>
+    </div>
+    <div class="sec">
+      <h2>Avancées <span id="nLog"></span></h2>
+      <form id="fNote" style="display:grid;gap:8px;justify-items:start">
+        <textarea id="noteText" aria-label="Où tu t'es arrêté" placeholder="Où tu t'es arrêté, ce que tu as fait aujourd'hui…" maxlength="2000"></textarea>
+        <button class="b full">Ajouter au journal</button>
+      </form>
+      <ul id="log"></ul>
+    </div>
+  </section>
+</main>
+
+<dialog id="dP" aria-labelledby="dPt">
+  <h2 id="dPt">Modifier le projet</h2>
+  <form id="fP">
+    <label for="pName">Nom<input id="pName" required maxlength="120" autocomplete="off"></label>
+    <label for="pDesc">C'est quoi, en une phrase<textarea id="pDesc" maxlength="500"></textarea></label>
+    <label for="pStatus">Où il en est<select id="pStatus"></select></label>
+    <label for="pLink">Lien (facultatif)<input id="pLink" type="url" placeholder="https://" autocomplete="off"></label>
+    <label for="pWhere">Dossier ou endroit (facultatif)<input id="pWhere" maxlength="300" autocomplete="off"></label>
+    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button></div>
+  </form>
+</dialog>
+
+<dialog id="dT" aria-labelledby="dTt">
+  <h2 id="dTt">Modifier</h2>
+  <form id="fT">
+    <textarea id="tText" aria-label="Texte" required maxlength="2000"></textarea>
+    <div class="row"><button class="b full">Enregistrer</button><button class="b" type="button" data-close>Annuler</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
+
+<script src="donnees.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const STATUS=[['encours','En cours'],['pause','En pause'],['idee','Idées'],['fini','Terminés']];
+const ONE={encours:'En cours',pause:'En pause',idee:'Idée',fini:'Terminé'};
+const DAY=864e5, STALE=21;
+const S={projects:new Map,tasks:new Map,notes:new Map,ideas:new Map}, KINDS=Object.keys(S);
+const got=new Set; let db=null, cur=null, editing=null;
+const ready=()=>got.size===KINDS.length;
+
+/* ---------- lecture des données ---------- */
+const all=k=>[...S[k].values()];
+const todo=p=>all('tasks').filter(t=>t.project===p&&!t.done).sort((a,b)=>(a.ord||0)-(b.ord||0)||(a.created||0)-(b.created||0));
+const log=p=>[...all('notes').map(n=>({...n,k:'notes',at:n.at||0})),...all('tasks').filter(t=>t.done).map(t=>({...t,k:'tasks',at:t.doneAt||0}))]
+  .filter(x=>p?x.project===p:S.projects.has(x.project)).sort((a,b)=>b.at-a.at);
+const ideas=p=>all('ideas').filter(x=>x.project===p).sort((a,b)=>(b.at||0)-(a.at||0));
+const last=p=>Math.max(p.touched||p.created||0,...ideas(p.id).map(x=>x.at||0),...all('notes').filter(n=>n.project===p.id).map(n=>n.at||0),
+  ...all('tasks').filter(t=>t.project===p.id).map(t=>Math.max(t.created||0,t.doneAt||0)));
+const statusOf=p=>ONE[p.status]?p.status:'idee';
+const midnight=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const days=t=>Math.max(0,Math.round((midnight(Date.now())-midnight(t))/DAY));
+const ago=t=>{if(!t)return '';const d=days(t);
+  return d===0?"aujourd'hui":d===1?'hier':d<14?`il y a ${d} jours`:d<60?`il y a ${Math.round(d/7)} semaines`:d<730?`il y a ${Math.round(d/30.4)} mois`:`il y a ${Math.round(d/365)} ans`};
+const date=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',...(new Date(t).getFullYear()!==new Date().getFullYear()&&{year:'numeric'})});
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+/* ---------- affichage ---------- */
+const put=(el,html)=>{if(el._h===html)return;const a=document.activeElement,k=el.contains(a)&&a.dataset.k;
+  el.innerHTML=el._h=html;if(k)[...el.querySelectorAll('[data-k]')].find(e=>e.dataset.k===k)?.focus({preventScroll:true})};
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={up:svg('M12 19V5M5 12l7-7 7 7'),pen:svg('M4 20h4L19 9l-4-4L4 16z'),x:svg('M6 6l12 12M18 6L6 18')};
+const ic=(act,x,label,icon,cls='')=>`<button type="button" class="ic ${cls}" data-act="${act}" data-id="${esc(x.id)}" data-k="${act}-${esc(x.id)}" aria-label="${label} : ${esc(x.text)}" title="${label}">${icon}</button>`;
+const prog=p=>{const ts=all('tasks').filter(t=>t.project===p.id),d=ts.filter(t=>t.done).length;
+  return ts.length?`<span class="prog"><span class="bar"><i style="width:${d/ts.length*100}%"></i></span>${d} ${d>1?'faites':'faite'} sur ${ts.length}</span>`:''};
+
+function rowP(p){
+  const s=statusOf(p),n=todo(p.id)[0],l=last(p),old=s==='encours'&&days(l)>=STALE;
+  return `<li><a class="p" href="#p-${esc(p.id)}" data-k="p-${esc(p.id)}"><strong>${esc(p.name)}</strong>
+  <span class="when${old?' stale':''}">${old?'Rien depuis '+ago(l).replace('il y a ',''):ago(l)}</span>
+  <span class="n soft">${n&&s!=='fini'?'Ensuite : '+esc(n.text):esc(p.desc)}</span>${s==='encours'||s==='pause'?prog(p):''}</a></li>`;
+}
+function home(){
+  const ps=all('projects').sort((a,b)=>last(b)-last(a)), on=ps.filter(p=>statusOf(p)==='encours');
+  const p=on.find(p=>todo(p.id).length)||on[0], n=p&&todo(p.id)[0];
+  put($('now'),!ps.length?`<h2>Rien pour l'instant</h2><p>Note une idée ou crée ton premier projet : il restera ici, avec ce qu'il te reste à finir.</p><button class="b" type="button" data-restore data-k="restore">J'ai déjà une copie</button>`
+   :!p?`<h2>Aucun projet en cours</h2><p>Ouvre un projet en pause ou une idée, puis passe-le « En cours » pour le reprendre.</p>`
+   :`<div><p class="soft">Ton dernier projet, ${ago(last(p))}</p><h2>${esc(p.name)}</h2></div>
+    <div class="next"><span class="soft">${n?'La prochaine chose à faire':'Plus rien à finir sur ce projet'}</span>${n?`<b>${esc(n.text)}</b>`:'<b>Ajoute la suite, ou passe-le en terminé.</b>'}</div>
+    <div class="row">${n?`<button class="b full" type="button" data-act="done" data-id="${esc(n.id)}" data-k="nowdone">C'est fait</button>`:''}<a class="b" href="#p-${esc(p.id)}" data-k="nowopen">Ouvrir le projet</a></div>`);
+  const q=norm($('q').value.trim());
+  const hit=p=>!q||norm([p.name,p.desc,...all('tasks').filter(t=>t.project===p.id).map(t=>t.text),...all('notes').filter(t=>t.project===p.id).map(t=>t.text),...ideas(p.id).map(t=>t.text)].join(' ')).includes(q);
+  const f=ps.filter(hit);
+  put($('groups'),STATUS.map(([s,t])=>{const g=f.filter(p=>statusOf(p)===s);
+    return g.length?`<section class="group"><h3>${t} <span>${g.length}</span></h3><ul>${g.map(rowP).join('')}</ul></section>`:''}).join('')
+    ||(q?`<p class="empty">Aucun projet ne contient « ${esc($('q').value.trim())} ».</p>`:''));
+  const r=q?[]:log().slice(0,6);
+  put($('recent'),r.length?`<section class="group"><h3>Dernières avancées</h3><ul>${r.map(x=>`<li><a class="p" href="#p-${esc(x.project)}"><span class="n">${esc(x.text)}</span><span class="small soft">${esc(S.projects.get(x.project).name)}, ${ago(x.at)}</span></a></li>`).join('')}</ul></section>`:'');
+}
+function detail(){
+  const p=S.projects.get(cur), t=todo(cur), l=log(cur), s=statusOf(p), n=t[0];
+  put($('head'),`<div><p class="soft">Dernière avancée ${ago(last(p))}</p><h1 class="big">${esc(p.name)}</h1></div>
+   ${p.desc?`<p>${esc(p.desc)}</p>`:''}
+   <div class="seg" role="group" aria-label="Où il en est">${Object.entries(ONE).map(([k,v])=>`<button type="button" data-act="status" data-id="${k}" data-k="s-${k}" aria-pressed="${k===s}">${v}</button>`).join('')}</div>
+   ${prog(p)}
+   ${n&&s!=='fini'?`<div class="next"><span class="soft">La prochaine chose à faire</span><b>${esc(n.text)}</b></div>`:''}
+   ${/^https:\/\//.test(p.link||'')?`<p class="where"><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https:\/\//,''))}</a></p>`:''}
+   ${p.where?`<p class="where small soft">Rangé dans : ${esc(p.where)}</p>`:''}`);
+  $('nTodo').textContent=t.length||'';$('nLog').textContent=l.length||'';
+  put($('todo'),t.map((x,i)=>`<li class="t">${ic('done',x,'Marquer comme fait','','ck')}<span class="txt${i?'':' first'}">${esc(x.text)}</span>${i?ic('first',x,'Passer en premier',I.up):''}${ic('edit',x,'Modifier',I.pen)}${ic('del',x,'Supprimer',I.x)}</li>`).join('')
+   ||'<li class="empty">Rien à finir pour le moment.</li>');
+  const d=ideas(cur);$('nIdeas').textContent=d.length||'';
+  put($('ideas'),d.map(x=>`<li class="t"><span class="txt"><span class="day">${date(x.at)}</span>${esc(x.text)}</span>${ic('plan',x,'Mettre dans À finir',I.up)}${ic('editi',x,'Modifier',I.pen)}${ic('deli',x,'Supprimer',I.x)}</li>`).join('')
+   ||'<li class="empty">Pas encore d\'idée. La flèche d\'une idée la passe dans « À finir ».</li>');
+  put($('log'),l.map(x=>`<li class="t">${x.k==='tasks'?ic('undone',x,'Remettre à finir','','ck on'):''}<span class="txt"><span class="day">${date(x.at)}${x.k==='tasks'?', terminé':''}</span>${esc(x.text)}</span>${ic(x.k==='tasks'?'edit':'editn',x,'Modifier',I.pen)}${ic(x.k==='tasks'?'del':'deln',x,'Supprimer',I.x)}</li>`).join('')
+   ||'<li class="empty">Écris où tu t\'es arrêté : tu le retrouveras ici la prochaine fois.</li>');
+}
+let shown=null;
+function render(){
+  if(!ready())return;
+  const m=/^#p-([\w-]+)$/.exec(location.hash);
+  cur=m&&S.projects.has(m[1])?m[1]:null;
+  $('home').hidden=!!cur;$('detail').hidden=!cur;
+  cur?detail():home();
+  if(shown!==cur){if(shown!==null||cur)scrollTo(0,0);if(shown){$('task').value='';$('noteText').value='';$('projIdea').value=''}shown=cur}
+}
+
+/* ---------- sauvegarde ---------- */
+const chain={};
+const write=(path,op,data)=>{
+  const run=()=>op==='delete'?db.doc(path).delete():db.doc(path)[op](data);
+  const p=(chain[path]||Promise.resolve()).then(run).catch(e=>e?.code==='unavailable'?new Promise(r=>setTimeout(r,600+Math.random()*600)).then(run):Promise.reject(e));
+  chain[path]=p.catch(()=>{});
+  return p.then(()=>true,e=>{toast(e?.code==='quota_exceeded'?"Pas enregistré : il n'y a plus de place dans cet appareil.":"Pas enregistré. Réessaie.");return false});
+};
+const can=()=>ready()&&db?true:(toast("Tes projets ne sont pas encore chargés."),false);
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const body=o=>{const{id,...r}=o;return r};
+let tt;
+function toast(msg,undo){
+  const el=$('toast');el.firstElementChild.textContent=msg;el.lastElementChild.hidden=!undo;el.lastElementChild.onclick=()=>{el.hidden=true;undo?.()};
+  el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?8000:5000);
+}
+const acts={
+  async done(id){const t=S.tasks.get(id);if(await write('tasks/'+id,'update',{done:true,doneAt:Date.now()}))toast('Fait, bien joué.',()=>write('tasks/'+id,'update',{done:false,doneAt:t.doneAt||0}))},
+  undone(id){write('tasks/'+id,'update',{done:false,doneAt:0})},
+  first(id){write('tasks/'+id,'update',{ord:(todo(cur)[0]?.ord||0)-1})},
+  async rm(k,id){const o=S[k].get(id);if(await write(k+'/'+id,'delete'))toast('Supprimé.',()=>write(k+'/'+id,'set',body(o)))},
+  del(id){acts.rm('tasks',id)},deln(id){acts.rm('notes',id)},deli(id){acts.rm('ideas',id)},editi(id){openT('ideas',id)},
+  async plan(id){const x=S.ideas.get(id),t='tasks/'+uid(),o=todo(x.project);
+    if(await write(t,'set',{project:x.project,text:x.text,done:false,ord:(o.at(-1)?.ord||0)+1,created:Date.now()})&&await write('ideas/'+id,'delete'))
+      toast('Ajoutée dans « À finir ».',async()=>{if(await write('ideas/'+id,'set',body(x)))write(t,'delete')})},
+  edit(id){openT('tasks',id)},editn(id){openT('notes',id)},
+  status(s){if(statusOf(S.projects.get(cur))!==s)write('projects/'+cur,'update',{status:s,touched:Date.now()})}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(b&&can())acts[b.dataset.act](b.dataset.id);
+  if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
+});
+
+/* ---------- formulaires ---------- */
+const sub=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();if(can())fn()});
+const send=async(field,path,data)=>{const v=field.value;field.value='';if(!await write(path,'set',data)&&!field.value)field.value=v};
+sub('fIdea',()=>{const n=$('idea').value.trim();if(!n)return;const t=Date.now();
+  send($('idea'),'projects/'+uid(),{name:n,desc:'',status:'idee',created:t,touched:t}).then(()=>{if(!$('idea').value)toast('Idée notée.')})});
+sub('fTask',()=>{const x=$('task').value.trim();if(!x)return;const o=todo(cur);
+  send($('task'),'tasks/'+uid(),{project:cur,text:x,done:false,ord:(o.at(-1)?.ord||0)+1,created:Date.now()})});
+sub('fPi',()=>{const x=$('projIdea').value.trim();if(x)send($('projIdea'),'ideas/'+uid(),{project:cur,text:x,at:Date.now()})});
+sub('fNote',()=>{const x=$('noteText').value.trim();if(x)send($('noteText'),'notes/'+uid(),{project:cur,text:x,at:Date.now()})});
+
+$('pStatus').innerHTML=Object.entries(ONE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function openP(p){editing=p.id;
+  $('pName').value=p.name||'';$('pDesc').value=p.desc||'';$('pStatus').value=statusOf(p);$('pLink').value=p.link||'';$('pWhere').value=p.where||'';
+  $('dP').showModal();$('pName').focus()}
+sub('fNew',async()=>{const name=$('newName').value.trim();if(!name)return;const t=Date.now(),id=uid();
+  if(await write('projects/'+id,'set',{name,desc:$('newDesc').value.trim(),status:'encours',link:'',where:'',created:t,touched:t})){$('newName').value=$('newDesc').value='';location.hash='p-'+id}});
+$('editP').onclick=()=>can()&&openP(S.projects.get(cur));
+sub('fP',async()=>{const name=$('pName').value.trim();if(!name)return;
+  const d={name,desc:$('pDesc').value.trim(),status:$('pStatus').value,link:$('pLink').value.trim(),where:$('pWhere').value.trim()};
+  if(await write('projects/'+editing,'update',d))$('dP').close()});
+let tk=null;
+function openT(k,id){tk=[k,id];$('tText').value=S[k].get(id).text;$('dT').showModal();$('tText').focus()}
+sub('fT',async()=>{const x=$('tText').value.trim();if(x&&await write(tk.join('/'),'update',{text:x}))$('dT').close()});
+$('delP').onclick=async()=>{if(!can())return;const p=S.projects.get(cur),
+  kids=['tasks','notes','ideas'].flatMap(k=>all(k).filter(x=>x.project===p.id).map(x=>[k+'/'+x.id,body(x)]));
+  if(!await write('projects/'+p.id,'delete'))return;
+  location.hash='home';
+  for(const[path]of kids)await write(path,'delete');
+  toast(`« ${p.name} » supprimé.`,async()=>{await write('projects/'+p.id,'set',body(p));for(const[path,d]of kids)await write(path,'set',d)})};
+$('q').addEventListener('input',render);
+addEventListener('hashchange',render);
+document.addEventListener('visibilitychange',()=>document.hidden||render());
+
+/* ---------- copie de secours ---------- */
+const mem={get:k=>{try{return +localStorage.getItem('mes-projets-'+k)||0}catch{return 0}},set:k=>{try{localStorage.setItem('mes-projets-'+k,Date.now())}catch{}}};
+const copied=()=>{mem.set('copie');showCopy();tips()};
+function showCopy(){const t=mem.get('copie');$('lastCopy').textContent=t?`Dernière copie : ${ago(t)}.`:"Aucune copie gardée pour l'instant."}
+async function copy(){
+  const d=new Date,name=`mes-projets-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const f=new File([db.copy()],name,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){
+    try{await navigator.share({files:[f]});copied();toast('Copie gardée.')}catch(e){if(e.name!=='AbortError')toast("La copie n'a pas pu être faite. Réessaie.")}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  copied();toast('Copie enregistrée dans tes téléchargements.');
+}
+$('copy').onclick=()=>can()&&copy();
+document.addEventListener('click',e=>{if(e.target.closest('[data-restore]')&&can())$('file').click()});
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const r=await db.restore(await f.text());
+    if(!r)toast("Ce fichier n'est pas une copie de Mes projets.");
+    else if(!r.n)toast('Tout était déjà là, rien à reprendre.');
+    else toast('Copie reprise.',()=>r.undo());
+  }catch{toast("La copie n'a pas pu être reprise.")}
+};
+
+/* ---------- conseils : mise à jour, installation, copie ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ask=null,waiting=null,tip=null,maj=false;
+function tips(){
+  const old=(k,d)=>Date.now()-mem.get(k)>d*DAY, first=Math.min(...all('projects').map(p=>p.created||Date.now()),Date.now());
+  tip=waiting?{t:'Une nouvelle version est prête. Tes projets sont conservés.',b:'Mettre à jour',go(){maj=true;waiting.postMessage('maj')}}
+   :!standalone&&ask&&old('tardinstall',7)?{t:"Installe l'app pour l'ouvrir depuis ton écran d'accueil, même sans internet.",b:'Installer',k:'tardinstall',async go(){const a=ask;ask=null;a.prompt();await a.userChoice;tips()}}
+   :!standalone&&ios&&old('tardinstall',7)?{t:"Avant de commencer, installe l'app : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis son icône.",k:'tardinstall'}
+   :S.projects.size&&old('copie',14)&&old('tardcopie',3)&&Date.now()-first>DAY&&(standalone||!ios)?{t:mem.get('copie')?'Ta dernière copie de secours date un peu.':"Tu n'as pas encore de copie de secours.",b:'Garder une copie',k:'tardcopie',go:copy}:null;
+  $('tip').hidden=!tip;if(!tip)return;
+  $('tip').firstElementChild.textContent=tip.t;$('tipGo').hidden=!tip.b;$('tipGo').textContent=tip.b||'';$('tipNo').hidden=!tip.k;
+}
+$('tipGo').onclick=()=>tip?.go?.();
+$('tipNo').onclick=()=>{if(tip?.k)mem.set(tip.k);tips()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;tips()});
+addEventListener('appinstalled',()=>{ask=null;tips()});
+
+/* ---------- démarrage ---------- */
+if(Donnees.ok()){
+  db=Donnees;
+  for(const k of KINDS)db.collection(k).onSnapshot(s=>{
+    S[k]=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));got.add(k);
+    if(k===KINDS.at(-1))render();
+  });
+  navigator.storage?.persist?.();
+}else{
+  $('note').textContent="Ce navigateur refuse d'enregistrer : rien ne sera gardé. Ouvre l'app dans Safari ou Chrome, hors navigation privée.";$('note').hidden=false;
+  put($('now'),'<h2>Enregistrement impossible ici</h2>');
+}
+showCopy();tips();
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(r=>{
+    const see=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){waiting=w;tips()}});
+    if(r.waiting&&navigator.serviceWorker.controller){waiting=r.waiting;tips()}
+    see(r.installing);r.addEventListener('updatefound',()=>see(r.installing));
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(maj){maj=false;location.reload()}});
+}
+}
+</script>
+</body>
+</html>
